@@ -273,7 +273,7 @@ def extract_from_repo(owner: str, repo: str, max_prs: int,
                 "difficulty_signals": {
                     "files_changed": len(files),
                     "directories_changed": len(directories),
-                    "cross_package": any("/" in d and d.split("/")[0] != d.split("/")[0] for d in directories),
+                    "cross_package": len(set(d.split("/")[0] for d in directories if "/" in d)) > 1,
                     "insertions": insertions,
                     "deletions": deletions,
                 },

@@ -90,6 +90,22 @@ def select(input_path: str, out_path: str) -> None:
         b = r["language_bucket"]
         bucket_summary[b] = bucket_summary.get(b, 0) + 1
 
+    bucket_mins = {
+        "JS_ecosystem": LANGUAGE_QUOTAS["TypeScript"]["min"],
+        "Python": LANGUAGE_QUOTAS["Python"]["min"],
+        "Go": LANGUAGE_QUOTAS["Go"]["min"],
+        "Rust": LANGUAGE_QUOTAS["Rust"]["min"],
+        "Java": LANGUAGE_QUOTAS["Java"]["min"],
+        "Kotlin": LANGUAGE_QUOTAS["Kotlin"]["min"],
+    }
+    for bucket_name, min_count in bucket_mins.items():
+        actual = bucket_summary.get(bucket_name, 0)
+        if actual < min_count:
+            print(
+                f"  [warn] {bucket_name}: only {actual} repos "
+                f"selected (minimum {min_count})"
+            )
+
     output = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source": input_path,

@@ -136,13 +136,15 @@ def discover(out_path: str) -> None:
         print(f"{'='*60}")
 
         try:
-            results = gh.get("/search/repositories", params={
-                "q": query,
-                "sort": "stars",
-                "order": "desc",
-                "per_page": 40,
-            })
-            items = results.get("items", []) if isinstance(results, dict) else []
+            items = gh.get_paginated(
+                "/search/repositories",
+                params={
+                    "q": query,
+                    "sort": "stars",
+                    "order": "desc",
+                },
+                max_pages=3,
+            )
         except Exception as exc:
             print(f"  [error] search failed for {lang}: {exc}")
             continue

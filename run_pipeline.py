@@ -108,7 +108,10 @@ def main() -> None:
         print(f"\n  [skip] Step 4: using existing {enriched_dir}/")
 
     if not os.path.exists(os.path.join(enriched_dir, "index.json")):
-        sys.exit(f"  [fatal] {enriched_dir}/index.json not found. Run without --skip-enrichment.")
+        sys.exit(
+            f"  [fatal] {enriched_dir}/index.json not found. "
+            "Run without --skip-enrichment."
+        )
 
     # ── Step 5: Validate & Export ────────────────────────────────────
     _banner(5, "VALIDATION & EXPORT")

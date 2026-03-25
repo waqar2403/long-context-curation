@@ -11,15 +11,25 @@ import requests
 GITHUB_API = "https://api.github.com"
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 
-if not TOKEN:
-    sys.exit("GITHUB_TOKEN environment variable is required. Set it and retry.")
+_session: requests.Session | None = None
 
-_session = requests.Session()
-_session.headers.update({
-    "Authorization": f"token {TOKEN}",
-    "Accept": "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-})
+
+def _get_session() -> requests.Session:
+    global _session
+    if _session is not None:
+        return _session
+    if not TOKEN:
+        sys.exit(
+            "GITHUB_TOKEN environment variable is required. "
+            "Set it and retry."
+        )
+    _session = requests.Session()
+    _session.headers.update({
+        "Authorization": f"token {TOKEN}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    })
+    return _session
 
 
 def _wait_for_rate_limit(response: requests.Response) -> None:
@@ -33,18 +43,22 @@ def _wait_for_rate_limit(response: requests.Response) -> None:
 
 
 def get(path: str, params: dict | None = None) -> dict | list:
+    session = _get_session()
     url = path if path.startswith("http") else f"{GITHUB_API}{path}"
-    resp = _session.get(url, params=params, timeout=30)
+    resp = session.get(url, params=params, timeout=30)
     _wait_for_rate_limit(resp)
     if resp.status_code == 403 and "rate limit" in resp.text.lower():
         _wait_for_rate_limit(resp)
-        resp = _session.get(url, params=params, timeout=30)
+        resp = session.get(url, params=params, timeout=30)
     resp.raise_for_status()
     return resp.json()
 
 
-def get_paginated(path: str, params: dict | None = None,
-                  max_pages: int = 5) -> list:
+def get_paginated(
+    path: str,
+    params: dict | None = None,
+    max_pages: int = 5,
+) -> list:
     params = dict(params or {})
     params.setdefault("per_page", 100)
     results: list = []
