@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "instance_id": "ytdl-org__youtube-dl-32987",
+  "repo": {
+    "full_name": "ytdl-org/youtube-dl",
+    "url": "https://github.com/ytdl-org/youtube-dl",
+    "base_commit": "c5098961b04ce83f4615f2a846c84f803b072639",
+    "primary_language": "Python",
+    "languages": [
+      "Python"
+    ]
+  },
+  "problem": {
+    "statement": "<!--\r\n\r\n######################################################################\r\n  WARNING!\r\n  IGNORING THE FOLLOWING TEMPLATE WILL RESULT IN ISSUE CLOSED AS INCOMPLETE\r\n######################################################################\r\n\r\n-->\r\n\r\n\r\n## Checklist\r\n\r\n<!--\r\nCarefully read and work through this check list in order to prevent the most common mistakes and misuse of youtube-dl:\r\n- First of, make sure you are using the latest version of youtube-dl. Run `youtube-dl --version` and ensure your version is 2021.12.17. If it's not, see https://yt-dl.org/update on how to update. Issues with outdated version will be REJECTED.\r\n- Make sure that all provided video/audio/playlist URLs (if any) are alive and playable in a browser.\r\n- Make sure that all URLs and arguments with special characters are properly quoted or escaped as explained in http://yt-dl.org/escape.\r\n- Search the bugtracker for similar issues: http://yt-dl.org/search-issues. DO NOT post duplicates.\r\n- Finally, put x into all relevant boxes (like this [x])\r\n-->\r\n\r\n- [x] I'm reporting a broken site support\r\n- [x] I've verified that I'm running youtube-dl version **2021.12.17**\r\n- [x] I've checked that all provided URLs are alive and playable in a browser\r\n- [x] I've checked that all URLs and arguments with special characters are properly quoted or escaped\r\n- [x] I've searched the bugtracker for similar issues including closed ones\r\n\r\n\r\n## Verbose log\r\n\r\n<!--\r\nProvide the complete verbose output of youtube-dl that clearly demonstrates the problem.\r\nAdd the `-v` flag to your command line you run youtube-dl with (`youtube-dl -v <your command line>`), copy the WHOLE output and insert it below. It should look similar to this:\r\n [debug] System config: []\r\n [debug] User config: []\r\n [debug] Command-line args: [u'-v', u'http://www.youtube.com/watch?v=BaW_jenozKcj']\r\n [debug] Encodings: locale cp1251, fs mbcs, out cp866, pref cp1251\r\n [debug] youtube-dl version 2021.12.17\r\n [debug] Python version 2.7.11 - Windows-2003Server-5.2.3790-SP2\r\n [debug] exe versions: ffmpeg N-75573-g1d0487f, ffprobe N-75573-g1d0487f, rtmpdump 2.4\r\n [debug] Proxy map: {}\r\n <more lines>\r\n-->\r\n\r\n```\r\n==========================\r\nTESTING NORMAL YOUTUBE-DL:\r\n==========================\r\n\r\n\r\n[debug] System config: []\r\n[debug] User config: ['--no-mtime', '--match-filter', '!is_live', '--retries', 'infinite', '--fragment-retries', '3', '--skip-unavailable-fragments', '--restrict-filenames', '-i', '-o', '/home/gregorius/home/pending/videos/%(title)s___%(id)s.webm', '-f', '(bestvideo[height<=360]+worstaudio/best[height<=360])[protocol!=http_dash_segments][container!^=dash]', '--console-title', '--hls-prefer-native', '--no-cache-dir', '--cookies', '/home/gregorius/home/scripts/video/youtube-dl-cookies']\r\n[debug] Custom config: []\r\n[debug] Command-line args: ['https://www.youtube.com/watch?v=eMNXpZZBWFE', '-vf', '(242+249/242+250/242+171/242+251)/(243+249/243+250/243+171/243+251)/18', '--no-playlist', '-o', '/home/gregorius/home/scripts/video/TEST_NORMAL_%(title)s___%(id)s.webm']\r\n[debug] Encodings: locale UTF-8, fs utf-8, out utf-8, pref UTF-8\r\n[debug] youtube-dl version 2021.12.17\r\n[debug] Single file build\r\n[debug] Python 3.10.12 (CPython x86_64 64bit) - Linux-5.15.0-124-generic-x86_64-with-glibc2.35 - OpenSSL 3.0.2 15 Mar 2022 - glibc 2.35\r\n[debug] exe versions: ffmpeg 4.4.2, ffprobe 4.4.2, rtmpdump 2.4\r\n[debug] Proxy map: {}\r\n[youtube] eMNXpZZBWFE: Downloading webpage\r\n[youtube] Downloading just video eMNXpZZBWFE because of --no-playlist\r\n[youtube] eMNXpZZBWFE: Downloading player 3bb1f723\r\nWARNING: [youtube] Falling back to generic n function search\r\nERROR: Unable to extract nsig function code (caused by RegexNotFoundError('Unable to extract \\x1b[0;34mInitial JS player n function name\\x1b[0m; please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.')); please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.\r\nTraceback (most recent call last):\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/youtube.py\", line 1637, in _decrypt_nsig\r\n    jsi, player_id, func_code = self._extract_n_function_code(video_id, player_url)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/youtube.py\", line 1719, in _extract_n_function_code\r\n    func_name = self._extract_n_function_name(jscode)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/youtube.py\", line 1696, in _extract_n_function_name\r\n    return self._search_regex(\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/common.py\", line 1101, in _search_regex\r\n    raise RegexNotFoundError('Unable to extract %s' % _name)\r\nyoutube_dl.utils.RegexNotFoundError: Unable to extract Initial JS player n function name; please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.\r\nTraceback (most recent call last):\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/youtube.py\", line 1637, in _decrypt_nsig\r\n    jsi, player_id, func_code = self._extract_n_function_code(video_id, player_url)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/youtube.py\", line 1719, in _extract_n_function_code\r\n    func_name = self._extract_n_function_name(jscode)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/youtube.py\", line 1696, in _extract_n_function_name\r\n    return self._search_regex(\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/common.py\", line 1101, in _search_regex\r\n    raise RegexNotFoundError('Unable to extract %s' % _name)\r\nyoutube_dl.utils.RegexNotFoundError: Unable to extract Initial JS player n function name; please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.\r\n\r\nDuring handling of the above exception, another exception occurred:\r\n\r\nTraceback (most recent call last):\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/YoutubeDL.py\", line 875, in wrapper\r\n    return func(self, *args, **kwargs)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/YoutubeDL.py\", line 971, in __extract_info\r\n    ie_result = ie.extract(url)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/common.py\", line 571, in extract\r\n    ie_result = self._real_extract(url)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/youtube.py\", line 2137, in _real_extract\r\n    self._unthrottle_format_urls(video_id, player_url, dct)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/youtube.py\", line 1754, in _unthrottle_format_urls\r\n    n_response = decrypt_nsig(n_param)(n_param, video_id, player_url)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/youtube.py\", line 1614, in inner\r\n    raise ret\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/youtube.py\", line 1606, in inner\r\n    self._player_cache[cache_id] = func(*args, **kwargs)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-normal/youtube-dl/youtube_dl/extractor/youtube.py\", line 1639, in _decrypt_nsig\r\n    raise ExtractorError('Unable to extract nsig function code', cause=e)\r\nyoutube_dl.utils.ExtractorError: Unable to extract nsig function code (caused by RegexNotFoundError('Unable to extract \\x1b[0;34mInitial JS player n function name\\x1b[0m; please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.')); please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.\r\n\r\n\r\n===========================\r\nTESTING NIGHTLY YOUTUBE-DL:\r\n===========================\r\n\r\n\r\n[debug] System config: []\r\n[debug] User config: ['--no-mtime', '--match-filter', '!is_live', '--retries', 'infinite', '--fragment-retries', '3', '--skip-unavailable-fragments', '--restrict-filenames', '-i', '-o', '/home/gregorius/home/pending/videos/%(title)s___%(id)s.webm', '-f', '(bestvideo[height<=360]+worstaudio/best[height<=360])[protocol!=http_dash_segments][container!^=dash]', '--console-title', '--hls-prefer-native', '--no-cache-dir', '--cookies', '/home/gregorius/home/scripts/video/youtube-dl-cookies']\r\n[debug] Custom config: []\r\n[debug] Command-line args: ['https://www.youtube.com/watch?v=eMNXpZZBWFE', '-vf', '(242+249/242+250/242+171/242+251)/(243+249/243+250/243+171/243+251)/18', '--no-playlist', '-o', '/home/gregorius/home/scripts/video/TEST_NIGHTLY_%(title)s___%(id)s.webm']\r\n[debug] Encodings: locale UTF-8, fs utf-8, out utf-8, pref UTF-8\r\n[debug] youtube-dl version 2024.08.07 [c5098961b] (single file build)\r\n[debug] ** This version was built from the latest master code at https://github.com/ytdl-org/youtube-dl.\r\n[debug] ** For support, visit the main site.\r\n[debug] Python 3.10.12 (CPython x86_64 64bit) - Linux-5.15.0-124-generic-x86_64-with-glibc2.35 - OpenSSL 3.0.2 15 Mar 2022 - glibc 2.35\r\n[debug] exe versions: ffmpeg 4.4.2, ffprobe 4.4.2, rtmpdump 2.4\r\n[debug] Proxy map: {}\r\n[youtube] eMNXpZZBWFE: Downloading webpage\r\n[youtube] Downloading just video eMNXpZZBWFE because of --no-playlist\r\n[youtube] eMNXpZZBWFE: Downloading player 3bb1f723\r\nWARNING: [youtube] Falling back to generic n function search\r\nERROR: Unable to extract nsig function code (caused by RegexNotFoundError('Unable to extract \\x1b[0;34mInitial JS player n function name\\x1b[0m; please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.')); please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.\r\nTraceback (most recent call last):\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/youtube.py\", line 1637, in _decrypt_nsig\r\n    jsi, player_id, func_code = self._extract_n_function_code(video_id, player_url)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/youtube.py\", line 1719, in _extract_n_function_code\r\n    func_name = self._extract_n_function_name(jscode)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/youtube.py\", line 1696, in _extract_n_function_name\r\n    return self._search_regex(\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/common.py\", line 1101, in _search_regex\r\n    raise RegexNotFoundError('Unable to extract %s' % _name)\r\nyoutube_dl.utils.RegexNotFoundError: Unable to extract Initial JS player n function name; please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.\r\nTraceback (most recent call last):\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/youtube.py\", line 1637, in _decrypt_nsig\r\n    jsi, player_id, func_code = self._extract_n_function_code(video_id, player_url)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/youtube.py\", line 1719, in _extract_n_function_code\r\n    func_name = self._extract_n_function_name(jscode)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/youtube.py\", line 1696, in _extract_n_function_name\r\n    return self._search_regex(\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/common.py\", line 1101, in _search_regex\r\n    raise RegexNotFoundError('Unable to extract %s' % _name)\r\nyoutube_dl.utils.RegexNotFoundError: Unable to extract Initial JS player n function name; please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.\r\n\r\nDuring handling of the above exception, another exception occurred:\r\n\r\nTraceback (most recent call last):\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/YoutubeDL.py\", line 879, in wrapper\r\n    return func(self, *args, **kwargs)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/YoutubeDL.py\", line 975, in __extract_info\r\n    ie_result = ie.extract(url)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/common.py\", line 571, in extract\r\n    ie_result = self._real_extract(url)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/youtube.py\", line 2137, in _real_extract\r\n    self._unthrottle_format_urls(video_id, player_url, dct)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/youtube.py\", line 1754, in _unthrottle_format_urls\r\n    n_response = decrypt_nsig(n_param)(n_param, video_id, player_url)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/youtube.py\", line 1614, in inner\r\n    raise ret\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/youtube.py\", line 1606, in inner\r\n    self._player_cache[cache_id] = func(*args, **kwargs)\r\n  File \"/home/gregorius/home/scripts/video/youtube-dl-nightly/youtube-dl/youtube_dl/extractor/youtube.py\", line 1639, in _decrypt_nsig\r\n    raise ExtractorError('Unable to extract nsig function code', cause=e)\r\nyoutube_dl.utils.ExtractorError: Unable to extract nsig function code (caused by RegexNotFoundError('Unable to extract \\x1b[0;34mInitial JS player n function name\\x1b[0m; please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.')); please report this issue on https://github.com/ytdl-org/youtube-dl/issues , using the appropriate issue template. Make sure you are using the latest version; type  youtube-dl -U  to update. Be sure to call youtube-dl with the --verbose option and include the complete output.\r\n\r\n\r\n\r\n```\r\n\r\n\r\n## Description\r\n\r\n<!--\r\nProvide an explanation of your issue in an arbitrary form. Provide any additional information, suggested solution and as much context and examples as possible.\r\nIf work on your issue requires account credentials please provide them or explain how one can obtain them.\r\n-->\r\n\r\nWell, youtube-dl stopped working entirely now.\r\n\r\nI updated both regular and nightly to what the GitHub Repos have, which was basically no update at all since months, despite other unrelated Youtube issues not being fixed yet (like inability to bulk download shorts because it cant parse a channels shorts page, or inability to download anything but simple formats like format 18 unless you run a workaround, or inability to specify maximum video length to be downloaded).\r\n\r\nAnyways, looks like Youtube changed their webpage layout again since it's the regex that fails, meaning you cannot download ANYTHING now!",
+    "source": "issue",
+    "source_url": "https://github.com/ytdl-org/youtube-dl/issues/32986",
+    "source_id": 32986
+  },
+  "gold_patch": {
+    "patch_file": "gold.patch",
+    "affected_files": [
+      "test/test_jsinterp.py",
+      "test/test_youtube_signature.py",
+      "youtube_dl/extractor/common.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/jsinterp.py"
+    ],
+    "affected_directories": [
+      "test",
+      "youtube_dl",
+      "youtube_dl/extractor"
+    ],
+    "files_changed": 5,
+    "directories_changed": 3,
+    "insertions": 636,
+    "deletions": 202,
+    "test_files_changed": [
+      "test/test_jsinterp.py",
+      "test/test_youtube_signature.py"
+    ],
+    "source_files_changed": [
+      "youtube_dl/extractor/common.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/jsinterp.py"
+    ]
+  },
+  "provenance": {
+    "pr_number": 32987,
+    "pr_url": "https://github.com/ytdl-org/youtube-dl/pull/32987",
+    "pr_title": "[YouTube] Fix nsig challenge for player `3bb1f723`",
+    "pr_merged_at": "2024-12-16T12:38:51Z",
+    "issue_number": 32986,
+    "issue_url": "https://github.com/ytdl-org/youtube-dl/issues/32986",
+    "issue_created_at": "2024-12-06T13:53:33Z",
+    "issue_labels": []
+  },
+  "classification": {
+    "task_type": "bugfix",
+    "difficulty_tier": "medium",
+    "reasoning_types": [
+      "cross-module"
+    ],
+    "description": ""
+  },
+  "difficulty_signals": {
+    "files_changed": 5,
+    "directories_changed": 3,
+    "cross_package": false,
+    "insertions": 636,
+    "deletions": 202,
+    "dependency_depth": 3,
+    "requires_test_understanding": true,
+    "requires_config_understanding": false,
+    "estimated_human_hours": 86.3
+  },
+  "contamination": {
+    "issue_created_at": "2024-12-06T13:53:33Z",
+    "pr_merged_at": "2024-12-16T12:38:51Z",
+    "training_cutoff_safe": false,
+    "solution_in_issue": false,
+    "solution_in_pr_comments": false,
+    "solution_in_commit_message": false,
+    "synthetic": false
+  },
+  "environment": {
+    "runtime": "python",
+    "runtime_version": "3.11",
+    "package_manager": "pip",
+    "install_command": "pip install -r requirements.txt",
+    "build_command": "",
+    "setup_commands": [],
+    "env_vars": {},
+    "docker_image": null,
+    "timeout_seconds": 1200
+  },
+  "validation": {
+    "test_command": "python -m pytest",
+    "fail_to_pass": [
+      "test/test_jsinterp.py",
+      "test/test_youtube_signature.py"
+    ],
+    "pass_to_pass": []
+  },
+  "context": {
+    "required_files": [
+      "test/test_jsinterp.py",
+      "test/test_youtube_signature.py",
+      "youtube_dl/extractor/common.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/jsinterp.py"
+    ],
+    "dependency_chain": [
+      "youtube_dl/extractor/common.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/jsinterp.py"
+    ],
+    "min_context_tokens": 10000,
+    "total_repo_files": 0,
+    "total_repo_loc": 0
+  }
+}

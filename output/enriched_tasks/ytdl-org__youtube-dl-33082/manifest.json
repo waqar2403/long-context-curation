@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "instance_id": "ytdl-org__youtube-dl-33082",
+  "repo": {
+    "full_name": "ytdl-org/youtube-dl",
+    "url": "https://github.com/ytdl-org/youtube-dl",
+    "base_commit": "673277e510ebd996b62a2fcc76169bf3cce29910",
+    "primary_language": "Python",
+    "languages": [
+      "Python"
+    ]
+  },
+  "problem": {
+    "statement": "Platform: ubuntu 18.04\r\n\r\n```console\r\n$ youtube-dl --version\r\n2025.02.28\r\n```\r\n\r\nHere is a verbose error:\r\n\r\n```console\r\n$ youtube-dl -v https://www.youtube.com/watch?v=NXEbLs00bT0 --youtube-skip-dash-manifest -f mp4\r\n[debug] System config: []\r\n[debug] User config: []\r\n[debug] Custom config: []\r\n[debug] Command-line args: [u'-v', u'https://www.youtube.com/watch?v=NXEbLs00bT0', u'--youtube-skip-dash-manifest', u'-f', u'mp4']\r\n[debug] Encodings: locale UTF-8, fs UTF-8, out UTF-8, pref UTF-8\r\n[debug] youtube-dl version 2025.02.28 [673277e51] (single file build)\r\n[debug] ** This version was built from the latest master code at https://github.com/ytdl-org/youtube-dl.\r\n[debug] ** For support, visit the main site.\r\n[debug] Python 2.7.15+ (CPython x86_64 64bit) - Linux-5.4.0-150-generic-x86_64-with-Ubuntu-18.04-bionic - OpenSSL 1.1.1  11 Sep 2018 - glibc 2.15\r\n[debug] exe versions: ffmpeg 3.4.11, ffprobe 3.4.11\r\n[debug] Proxy map: {}\r\n[youtube] NXEbLs00bT0: Downloading webpage\r\n[youtube] NXEbLs00bT0: Downloading TVHTML5 API JSON\r\n[debug] [youtube] Decrypted nsig k710lIOC1SEURuuT => 4tmb_x52kFnnKd\r\n[debug] [youtube] Decrypted nsig xfKj7gt71EqNuAZA => xNV6GUeZUiqnpX\r\n[debug] Invoking downloader on u'https://rr4---sn-u2bpouxgoxu-hxa6.googlevideo.com/videoplayback?rms=au%2Cau&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cbui%2Cspc%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Cgir%2Cclen%2Cratebypass%2Cdur%2Clmt&fexp=51326932%2C51411871&ei=kRnJZ7SoPLfKssUPxummiAY&ip=110.175.187.106&clen=364520242&spc=RjZbSXzzl25yQ7wSDBJbcXwteEEmjnFcE1gHm6AmDwEApUEvDvMxUvQnmcfs6d5qGbU3chB9&id=o-AL56_LoKfhVhCxhdtWg8bLt6_2TGN22afyoNiGAwokEX&txp=5538434&svpuc=1&gir=yes&xpc=EgVo2aDSNQ%3D%3D&requiressl=yes&ratebypass=yes&source=youtube&mv=m&sig=AJfQdSswRQIgYST9XRn1ByArIBfgXwI1VyxEjQZV_d96ZLlPyDS3dR0CIQC28ysnOzlUmN0okn_LNITxYJWw08NYnf4P-02OvuLg4Q%3D%3D&dur=4452.612&ns=o6XMvaPh6V3yZM0h_MlliMoQ&initcwndbps=3122500&vprv=1&lsig=AFVRHeAwRQIgcNhaz4xCFsKiqAKdupkVio8Y4l4yHjZJ16eEpqk9HtMCIQCh_pjSq0haYj_83tMREqTGZWnywlHuu09aumLL0HX9GA%3D%3D&lsparams=met%2Cmh%2Cmm%2Cmn%2Cms%2Cmv%2Cmvi%2Cpl%2Crms%2Cinitcwndbps&lmt=1735787605902603&c=TVHTML5&lmw=1&met=1741232529%2C&bui=AUWDL3w-whnGDeqD6ThSNDgEfch1YCsb699R9RtA0UIyN-5SpZv5OhuCc_o5g0QZuHK3CKtRG8BBsP6A&mime=video%2Fmp4&fvip=5&rqh=1&itag=18&sefc=1&mm=31%2C29&mn=sn-u2bpouxgoxu-hxa6%2Csn-hxa7zn7s&mh=04&n=4tmb_x52kFnnKd&mt=1741232196&expire=1741254130&pl=24&ms=au%2Crdu&mvi=4'\r\nERROR: unable to download video data: HTTP Error 403: Forbidden\r\nTraceback (most recent call last):\r\n  File \"/usr/bin/youtube-dl/youtube_dl/YoutubeDL.py\", line 2162, in process_info\r\n    success = dl(filename, info_dict)\r\n  File \"/usr/bin/youtube-dl/youtube_dl/YoutubeDL.py\", line 2092, in dl\r\n    return fd.download(name, new_info)\r\n  File \"/usr/bin/youtube-dl/youtube_dl/downloader/common.py\", line 380, in download\r\n    return self.real_download(filename, info_dict)\r\n  File \"/usr/bin/youtube-dl/youtube_dl/downloader/http.py\", line 349, in real_download\r\n    establish_connection()\r\n  File \"/usr/bin/youtube-dl/youtube_dl/downloader/http.py\", line 116, in establish_connection\r\n    raise err\r\nHTTPError: HTTP Error 403: Forbidden\r\n```\r\n\r\nThank you.",
+    "source": "issue",
+    "source_url": "https://github.com/ytdl-org/youtube-dl/issues/33078",
+    "source_id": 33078
+  },
+  "gold_patch": {
+    "patch_file": "gold.patch",
+    "affected_files": [
+      "test/test_jsinterp.py",
+      "test/test_youtube_signature.py",
+      "youtube_dl/__init__.py",
+      "youtube_dl/compat.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/jsinterp.py"
+    ],
+    "affected_directories": [
+      "test",
+      "youtube_dl",
+      "youtube_dl/extractor"
+    ],
+    "files_changed": 6,
+    "directories_changed": 3,
+    "insertions": 291,
+    "deletions": 61,
+    "test_files_changed": [
+      "test/test_jsinterp.py",
+      "test/test_youtube_signature.py"
+    ],
+    "source_files_changed": [
+      "youtube_dl/__init__.py",
+      "youtube_dl/compat.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/jsinterp.py"
+    ]
+  },
+  "provenance": {
+    "pr_number": 33082,
+    "pr_url": "https://github.com/ytdl-org/youtube-dl/pull/33082",
+    "pr_title": "[YouTube] Update extractor for 2025-03, etc",
+    "pr_merged_at": "2025-03-11T02:00:24Z",
+    "issue_number": 33078,
+    "issue_url": "https://github.com/ytdl-org/youtube-dl/issues/33078",
+    "issue_created_at": "2025-03-06T03:47:08Z",
+    "issue_labels": [
+      "broken-IE"
+    ]
+  },
+  "classification": {
+    "task_type": "bugfix",
+    "difficulty_tier": "medium",
+    "reasoning_types": [
+      "cross-module"
+    ],
+    "description": ""
+  },
+  "difficulty_signals": {
+    "files_changed": 6,
+    "directories_changed": 3,
+    "cross_package": false,
+    "insertions": 291,
+    "deletions": 61,
+    "dependency_depth": 4,
+    "requires_test_understanding": true,
+    "requires_config_understanding": false,
+    "estimated_human_hours": 38.2
+  },
+  "contamination": {
+    "issue_created_at": "2025-03-06T03:47:08Z",
+    "pr_merged_at": "2025-03-11T02:00:24Z",
+    "training_cutoff_safe": false,
+    "solution_in_issue": false,
+    "solution_in_pr_comments": false,
+    "solution_in_commit_message": false,
+    "synthetic": false
+  },
+  "environment": {
+    "runtime": "python",
+    "runtime_version": "3.11",
+    "package_manager": "pip",
+    "install_command": "pip install -r requirements.txt",
+    "build_command": "",
+    "setup_commands": [],
+    "env_vars": {},
+    "docker_image": null,
+    "timeout_seconds": 1200
+  },
+  "validation": {
+    "test_command": "python -m pytest",
+    "fail_to_pass": [
+      "test/test_jsinterp.py",
+      "test/test_youtube_signature.py"
+    ],
+    "pass_to_pass": []
+  },
+  "context": {
+    "required_files": [
+      "test/test_jsinterp.py",
+      "test/test_youtube_signature.py",
+      "youtube_dl/__init__.py",
+      "youtube_dl/compat.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/jsinterp.py"
+    ],
+    "dependency_chain": [
+      "youtube_dl/__init__.py",
+      "youtube_dl/compat.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/jsinterp.py"
+    ],
+    "min_context_tokens": 12000,
+    "total_repo_files": 0,
+    "total_repo_loc": 0
+  }
+}

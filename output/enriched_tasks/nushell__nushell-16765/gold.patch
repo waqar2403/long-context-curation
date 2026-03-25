@@ -1,0 +1,2325 @@
+From 41be27652f75d13e89a0597f330292523dccd79b Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Thu, 25 Sep 2025 07:41:36 +0300
+Subject: [PATCH 01/16] add `attr complete`
+
+---
+ .../src/completions/command_completions.rs    |  1 +
+ crates/nu-cli/src/completions/completer.rs    |  9 +++
+ .../src/core_commands/attr/complete.rs        | 65 +++++++++++++++++++
+ .../nu-cmd-lang/src/core_commands/attr/mod.rs |  2 +
+ crates/nu-cmd-lang/src/default_context.rs     |  1 +
+ 5 files changed, 78 insertions(+)
+ create mode 100644 crates/nu-cmd-lang/src/core_commands/attr/complete.rs
+
+diff --git a/crates/nu-cli/src/completions/command_completions.rs b/crates/nu-cli/src/completions/command_completions.rs
+index eb6636ea4b1c8..d9b2d3c9d5c86 100644
+--- a/crates/nu-cli/src/completions/command_completions.rs
++++ b/crates/nu-cli/src/completions/command_completions.rs
+@@ -12,6 +12,7 @@ use reedline::Suggestion;
+ 
+ use super::{SemanticSuggestion, completion_options::NuMatcher};
+ 
++// TODO: Add a toggle for quoting multi word commands. Useful for: `which` and `attr complete`
+ pub struct CommandCompletion {
+     /// Whether to include internal commands
+     pub internals: bool,
+diff --git a/crates/nu-cli/src/completions/completer.rs b/crates/nu-cli/src/completions/completer.rs
+index 7c586cb60cb51..a5cb7b4c55702 100644
+--- a/crates/nu-cli/src/completions/completer.rs
++++ b/crates/nu-cli/src/completions/completer.rs
+@@ -719,6 +719,15 @@ impl NuCompleter {
+                 };
+                 return self.process_completion(&mut completer, ctx);
+             }
++            "attr complete" => {
++                *need_fallback = false;
++
++                let mut completer = CommandCompletion {
++                    internals: true,
++                    externals: false,
++                };
++                return self.process_completion(&mut completer, ctx);
++            }
+             _ => (),
+         }
+ 
+diff --git a/crates/nu-cmd-lang/src/core_commands/attr/complete.rs b/crates/nu-cmd-lang/src/core_commands/attr/complete.rs
+new file mode 100644
+index 0000000000000..47b264b6cdd35
+--- /dev/null
++++ b/crates/nu-cmd-lang/src/core_commands/attr/complete.rs
+@@ -0,0 +1,65 @@
++use nu_engine::command_prelude::*;
++
++#[derive(Clone)]
++pub struct AttrComplete;
++
++impl Command for AttrComplete {
++    fn name(&self) -> &str {
++        "attr complete"
++    }
++
++    fn signature(&self) -> Signature {
++        Signature::build("attr complete")
++            .input_output_types(vec![
++                (Type::Nothing, Type::Nothing),
++                (Type::Nothing, Type::String),
++            ])
++            .allow_variants_without_examples(true)
++            .optional(
++                "completer",
++                SyntaxShape::String,
++                "Name of the completion command command.",
++            )
++            .category(Category::Core)
++    }
++
++    fn description(&self) -> &str {
++        "Attribute for enabling use of the external completer, or addition of a custom one, to command."
++    }
++
++    fn run(
++        &self,
++        engine_state: &EngineState,
++        stack: &mut Stack,
++        call: &Call,
++        _input: PipelineData,
++    ) -> Result<PipelineData, ShellError> {
++        let arg: Option<Spanned<String>> = call.opt(engine_state, stack, 0)?;
++        run_impl(arg, call.span())
++    }
++
++    fn run_const(
++        &self,
++        working_set: &StateWorkingSet,
++        call: &Call,
++        _input: PipelineData,
++    ) -> Result<PipelineData, ShellError> {
++        let arg: Option<Spanned<String>> = call.opt_const(working_set, 0)?;
++        run_impl(arg, call.span())
++    }
++
++    fn is_const(&self) -> bool {
++        true
++    }
++
++    fn examples(&self) -> Vec<Example<'_>> {
++        vec![]
++    }
++}
++
++fn run_impl(arg: Option<Spanned<String>>, head: Span) -> Result<PipelineData, ShellError> {
++    Ok(arg
++        .map(|Spanned { item, span }| Value::string(item, span))
++        .unwrap_or(Value::nothing(head))
++        .into_pipeline_data())
++}
+diff --git a/crates/nu-cmd-lang/src/core_commands/attr/mod.rs b/crates/nu-cmd-lang/src/core_commands/attr/mod.rs
+index 6e4aab0e5e8e7..b6ef2dc6ea8b3 100644
+--- a/crates/nu-cmd-lang/src/core_commands/attr/mod.rs
++++ b/crates/nu-cmd-lang/src/core_commands/attr/mod.rs
+@@ -1,11 +1,13 @@
+ mod attr_;
+ mod category;
++mod complete;
+ mod deprecated;
+ mod example;
+ mod search_terms;
+ 
+ pub use attr_::Attr;
+ pub use category::AttrCategory;
++pub use complete::AttrComplete;
+ pub use deprecated::AttrDeprecated;
+ pub use example::AttrExample;
+ pub use search_terms::AttrSearchTerms;
+diff --git a/crates/nu-cmd-lang/src/default_context.rs b/crates/nu-cmd-lang/src/default_context.rs
+index ea5bc59136206..16892ae0cd795 100644
+--- a/crates/nu-cmd-lang/src/default_context.rs
++++ b/crates/nu-cmd-lang/src/default_context.rs
+@@ -21,6 +21,7 @@ pub fn add_default_context(mut engine_state: EngineState) -> EngineState {
+             Alias,
+             Attr,
+             AttrCategory,
++            AttrComplete,
+             AttrDeprecated,
+             AttrExample,
+             AttrSearchTerms,
+
+From 7fad7b5d9a9365aa239fbf88751b8556da91202a Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Thu, 25 Sep 2025 15:00:11 +0300
+Subject: [PATCH 02/16] add `complete` field to `Signature`, inspectible with
+ `scope commands`
+
+---
+ crates/nu-engine/src/scope.rs          |  5 +++++
+ crates/nu-parser/src/parse_keywords.rs | 24 ++++++++++++++++++++++++
+ crates/nu-protocol/src/signature.rs    |  3 +++
+ 3 files changed, 32 insertions(+)
+
+diff --git a/crates/nu-engine/src/scope.rs b/crates/nu-engine/src/scope.rs
+index dec0425cc965c..61cf322851c7f 100644
+--- a/crates/nu-engine/src/scope.rs
++++ b/crates/nu-engine/src/scope.rs
+@@ -134,6 +134,11 @@ impl<'e, 's> ScopeData<'e, 's> {
+                     "creates_scope" => Value::bool(signature.creates_scope, span),
+                     "extra_description" => Value::string(decl.extra_description(), span),
+                     "search_terms" => Value::string(decl.search_terms().join(", "), span),
++                    "complete" => match signature.complete {
++                        Some(Some(decl_id)) => Value::int(decl_id.get() as i64, span),
++                        Some(None) => Value::string("external", span),
++                        None => Value::nothing(span),
++                    },
+                     "decl_id" => Value::int(decl_id.get() as i64, span),
+                 };
+ 
+diff --git a/crates/nu-parser/src/parse_keywords.rs b/crates/nu-parser/src/parse_keywords.rs
+index 55fba616862b5..714e1165eeb8e 100644
+--- a/crates/nu-parser/src/parse_keywords.rs
++++ b/crates/nu-parser/src/parse_keywords.rs
+@@ -1013,6 +1013,30 @@ fn handle_special_attributes(
+                     working_set.error(e.wrap(working_set, val_span));
+                 }
+             },
++            "complete" => match <Option<Spanned<String>>>::from_value(value) {
++                Ok(Some(Spanned { item, span })) => {
++                    if let Some(decl) = working_set.find_decl(item.as_bytes()) {
++                        // TODO: Enforce command signature? Not before settling on a unified
++                        // custom completion api
++                        signature.complete = Some(Some(decl));
++                    } else {
++                        working_set.error(ParseError::UnknownCommand(span));
++                    }
++                }
++                Ok(None) => {
++                    signature.complete = Some(None);
++                }
++                Err(_) => {
++                    let e = ShellError::GenericError {
++                        error: "nu::shell::invalid_completer".into(),
++                        msg: "Value couldn't be converted to a completer".into(),
++                        span: Some(val_span),
++                        help: Some("Is `attr complete` shadowed?".into()),
++                        inner: vec![],
++                    };
++                    working_set.error(e.wrap(working_set, val_span));
++                }
++            },
+             _ => {
+                 attribute_vals.push((name, value));
+             }
+diff --git a/crates/nu-protocol/src/signature.rs b/crates/nu-protocol/src/signature.rs
+index 3ec1a57abffac..3b88ffe2903b6 100644
+--- a/crates/nu-protocol/src/signature.rs
++++ b/crates/nu-protocol/src/signature.rs
+@@ -319,6 +319,8 @@ pub struct Signature {
+     pub is_filter: bool,
+     pub creates_scope: bool,
+     pub allows_unknown_args: bool,
++    /// TODO: Use a proper type here
++    pub complete: Option<Option<DeclId>>,
+     // Signature category used to classify commands stored in the list of declarations
+     pub category: Category,
+ }
+@@ -354,6 +356,7 @@ impl Signature {
+             creates_scope: false,
+             category: Category::Default,
+             allows_unknown_args: false,
++            complete: None,
+         }
+     }
+ 
+
+From 7d6faceb3ed0b87aac461243227fdc5f69e6b67f Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Fri, 26 Sep 2025 12:09:08 +0300
+Subject: [PATCH 03/16] refactor: reduce nesting
+
+---
+ crates/nu-cli/src/completions/completer.rs | 252 ++++++++++-----------
+ 1 file changed, 125 insertions(+), 127 deletions(-)
+
+diff --git a/crates/nu-cli/src/completions/completer.rs b/crates/nu-cli/src/completions/completer.rs
+index a5cb7b4c55702..745d7ee939a9b 100644
+--- a/crates/nu-cli/src/completions/completer.rs
++++ b/crates/nu-cli/src/completions/completer.rs
+@@ -349,143 +349,141 @@ impl NuCompleter {
+                 let mut positional_arg_indices = Vec::new();
+                 for (arg_idx, arg) in call.arguments.iter().enumerate() {
+                     let span = arg.span();
+-                    if span.contains(pos) {
+-                        // Get custom completion from PositionalArg or Flag
+-                        let completion = {
+-                            // Check PositionalArg or Flag from Signature
+-                            let signature = working_set.get_decl(call.decl_id).signature();
+-
+-                            match arg {
+-                                // For named arguments, check Flag
+-                                Argument::Named((name, short, value)) => {
+-                                    if value.as_ref().is_none_or(|e| !e.span.contains(pos)) {
+-                                        None
+-                                    } else {
+-                                        // If we're completing the value of the flag,
+-                                        // search for the matching custom completion decl_id (long or short)
+-                                        let flag =
+-                                            signature.get_long_flag(&name.item).or_else(|| {
+-                                                short.as_ref().and_then(|s| {
+-                                                    signature.get_short_flag(
+-                                                        s.item.chars().next().unwrap_or('_'),
+-                                                    )
+-                                                })
+-                                            });
+-                                        flag.and_then(|f| f.completion)
+-                                    }
+-                                }
+-                                // For positional arguments, check PositionalArg
+-                                Argument::Positional(_) => {
+-                                    // Find the right positional argument by index
+-                                    let arg_pos = positional_arg_indices.len();
+-                                    signature
+-                                        .get_positional(arg_pos)
+-                                        .and_then(|pos_arg| pos_arg.completion.clone())
++
++                    if !span.contains(pos) {
++                        match arg {
++                            Argument::Named(_) => (),
++                            _ => positional_arg_indices.push(arg_idx),
++                        }
++                        continue;
++                    }
++
++                    // Get custom completion from PositionalArg or Flag
++                    let completion = {
++                        // Check PositionalArg or Flag from Signature
++                        let signature = working_set.get_decl(call.decl_id).signature();
++
++                        match arg {
++                            // For named arguments, check Flag
++                            Argument::Named((name, short, value)) => {
++                                if value.as_ref().is_none_or(|e| !e.span.contains(pos)) {
++                                    None
++                                } else {
++                                    // If we're completing the value of the flag,
++                                    // search for the matching custom completion decl_id (long or short)
++                                    let flag = signature.get_long_flag(&name.item).or_else(|| {
++                                        short.as_ref().and_then(|s| {
++                                            signature.get_short_flag(
++                                                s.item.chars().next().unwrap_or('_'),
++                                            )
++                                        })
++                                    });
++                                    flag.and_then(|f| f.completion)
+                                 }
+-                                _ => None,
+                             }
++                            // For positional arguments, check PositionalArg
++                            Argument::Positional(_) => {
++                                // Find the right positional argument by index
++                                let arg_pos = positional_arg_indices.len();
++                                signature
++                                    .get_positional(arg_pos)
++                                    .and_then(|pos_arg| pos_arg.completion.clone())
++                            }
++                            _ => None,
++                        }
++                    };
++
++                    if let Some(completion) = completion {
++                        // for `--foo ..a|` and `--foo=..a|` (`|` represents the cursor), the
++                        // arg span should be trimmed:
++                        // - split the given span with `predicate` (b == '=' || b == ' '), and
++                        //   take the rightmost part:
++                        //   - "--foo ..a" => ["--foo", "..a"] => "..a"
++                        //   - "--foo=..a" => ["--foo", "..a"] => "..a"
++                        // - strip placeholder (`a`) if present
++                        let (new_span, prefix) = match arg {
++                            Argument::Named(_) => strip_placeholder_with_rsplit(
++                                working_set,
++                                &span,
++                                |b| *b == b'=' || *b == b' ',
++                                strip,
++                            ),
++                            _ => strip_placeholder_if_any(working_set, &span, strip),
+                         };
+ 
+-                        if let Some(completion) = completion {
+-                            // for `--foo ..a|` and `--foo=..a|` (`|` represents the cursor), the
+-                            // arg span should be trimmed:
+-                            // - split the given span with `predicate` (b == '=' || b == ' '), and
+-                            //   take the rightmost part:
+-                            //   - "--foo ..a" => ["--foo", "..a"] => "..a"
+-                            //   - "--foo=..a" => ["--foo", "..a"] => "..a"
+-                            // - strip placeholder (`a`) if present
+-                            let (new_span, prefix) = match arg {
+-                                Argument::Named(_) => strip_placeholder_with_rsplit(
+-                                    working_set,
+-                                    &span,
+-                                    |b| *b == b'=' || *b == b' ',
+-                                    strip,
+-                                ),
+-                                _ => strip_placeholder_if_any(working_set, &span, strip),
+-                            };
+-                            let ctx = Context::new(working_set, new_span, prefix, offset);
++                        let ctx = Context::new(working_set, new_span, prefix, offset);
+ 
+-                            match completion {
+-                                Completion::Command(decl_id) => {
+-                                    let mut completer = CustomCompletion::new(
+-                                        decl_id,
+-                                        prefix_str.into(),
+-                                        pos - offset,
+-                                        FileCompletion,
+-                                    );
+-                                    // Prioritize argument completions over (sub)commands
+-                                    suggestions.splice(
+-                                        0..0,
+-                                        self.process_completion(&mut completer, &ctx),
+-                                    );
+-                                    break;
+-                                }
+-                                Completion::List(list) => {
+-                                    let mut completer = StaticCompletion::new(list);
+-                                    // Prioritize argument completions over (sub)commands
+-                                    suggestions.splice(
+-                                        0..0,
+-                                        self.process_completion(&mut completer, &ctx),
+-                                    );
+-                                    // We don't want to fallback to file completion here
+-                                    return suggestions;
+-                                }
++                        match completion {
++                            Completion::Command(decl_id) => {
++                                let mut completer = CustomCompletion::new(
++                                    decl_id,
++                                    prefix_str.into(),
++                                    pos - offset,
++                                    FileCompletion,
++                                );
++                                // Prioritize argument completions over (sub)commands
++                                suggestions
++                                    .splice(0..0, self.process_completion(&mut completer, &ctx));
++                                break;
++                            }
++                            Completion::List(list) => {
++                                let mut completer = StaticCompletion::new(list);
++                                // Prioritize argument completions over (sub)commands
++                                suggestions
++                                    .splice(0..0, self.process_completion(&mut completer, &ctx));
++                                // We don't want to fallback to file completion here
++                                return suggestions;
+                             }
+                         }
++                    }
+ 
+-                        // normal arguments completion
+-                        let (new_span, prefix) =
+-                            strip_placeholder_if_any(working_set, &span, strip);
+-                        let ctx = Context::new(working_set, new_span, prefix, offset);
+-                        let flag_completion_helper = || {
+-                            let mut flag_completions = FlagCompletion {
+-                                decl_id: call.decl_id,
+-                            };
+-                            self.process_completion(&mut flag_completions, &ctx)
++                    // normal arguments completion
++                    let (new_span, prefix) = strip_placeholder_if_any(working_set, &span, strip);
++                    let ctx = Context::new(working_set, new_span, prefix, offset);
++                    let flag_completion_helper = || {
++                        let mut flag_completions = FlagCompletion {
++                            decl_id: call.decl_id,
+                         };
+-                        // Prioritize argument completions over (sub)commands
+-                        suggestions.splice(
+-                            0..0,
+-                            match arg {
+-                                // flags
+-                                Argument::Named(_) | Argument::Unknown(_)
+-                                    if prefix.starts_with(b"-") =>
+-                                {
+-                                    flag_completion_helper()
+-                                }
+-                                // only when `strip` == false
+-                                Argument::Positional(_) if prefix == b"-" => {
+-                                    flag_completion_helper()
+-                                }
+-                                // complete according to expression type and command head
+-                                Argument::Positional(expr) => {
+-                                    let command_head = working_set.get_decl(call.decl_id).name();
+-                                    positional_arg_indices.push(arg_idx);
+-                                    let mut need_fallback = suggestions.is_empty();
+-                                    let results = self.argument_completion_helper(
+-                                        PositionalArguments {
+-                                            command_head,
+-                                            positional_arg_indices,
+-                                            arguments: &call.arguments,
+-                                            expr,
+-                                        },
+-                                        pos,
+-                                        &ctx,
+-                                        &mut need_fallback,
+-                                    );
+-                                    // for those arguments that don't need any fallback, return early
+-                                    if !need_fallback && suggestions.is_empty() {
+-                                        return results;
+-                                    }
+-                                    results
++                        self.process_completion(&mut flag_completions, &ctx)
++                    };
++                    // Prioritize argument completions over (sub)commands
++                    suggestions.splice(
++                        0..0,
++                        match arg {
++                            // flags
++                            Argument::Named(_) | Argument::Unknown(_)
++                                if prefix.starts_with(b"-") =>
++                            {
++                                flag_completion_helper()
++                            }
++                            // only when `strip` == false
++                            Argument::Positional(_) if prefix == b"-" => flag_completion_helper(),
++                            // complete according to expression type and command head
++                            Argument::Positional(expr) => {
++                                let command_head = working_set.get_decl(call.decl_id).name();
++                                positional_arg_indices.push(arg_idx);
++                                let mut need_fallback = suggestions.is_empty();
++                                let results = self.argument_completion_helper(
++                                    PositionalArguments {
++                                        command_head,
++                                        positional_arg_indices,
++                                        arguments: &call.arguments,
++                                        expr,
++                                    },
++                                    pos,
++                                    &ctx,
++                                    &mut need_fallback,
++                                );
++                                // for those arguments that don't need any fallback, return early
++                                if !need_fallback && suggestions.is_empty() {
++                                    return results;
+                                 }
+-                                _ => vec![],
+-                            },
+-                        );
+-                        break;
+-                    } else if !matches!(arg, Argument::Named(_)) {
+-                        positional_arg_indices.push(arg_idx);
+-                    }
++                                results
++                            }
++                            _ => vec![],
++                        },
++                    );
++                    break;
+                 }
+             }
+             Expr::ExternalCall(head, arguments) => {
+
+From c6a0a3f846251602359a33da2453c5f54517d50c Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Fri, 26 Sep 2025 12:40:52 +0300
+Subject: [PATCH 04/16] refactor: function for getting list of argument texts
+ (text_spans)
+
+Preserve spans, remove `Span:unknown()` usage
+---
+ crates/nu-cli/src/completions/completer.rs    | 39 +++++++------------
+ .../src/completions/custom_completions.rs     | 24 +++++++++++-
+ 2 files changed, 38 insertions(+), 25 deletions(-)
+
+diff --git a/crates/nu-cli/src/completions/completer.rs b/crates/nu-cli/src/completions/completer.rs
+index 745d7ee939a9b..48b7f2981f2dc 100644
+--- a/crates/nu-cli/src/completions/completer.rs
++++ b/crates/nu-cli/src/completions/completer.rs
+@@ -6,9 +6,9 @@ use crate::completions::{
+ };
+ use nu_color_config::{color_record_to_nustyle, lookup_ansi_color_style};
+ use nu_engine::eval_block;
+-use nu_parser::{FlatShape, flatten_expression, parse, parse_module_file_or_dir};
++use nu_parser::{parse, parse_module_file_or_dir};
+ use nu_protocol::{
+-    Completion, PipelineData, Span, Type, Value,
++    Completion, PipelineData, Span, Spanned, Type, Value,
+     ast::{Argument, Block, Expr, Expression, FindMapResult, ListItem, Traverse},
+     debugger::WithoutDebug,
+     engine::{Closure, EngineState, Stack, StateWorkingSet},
+@@ -16,7 +16,7 @@ use nu_protocol::{
+ use reedline::{Completer as ReedlineCompleter, Suggestion};
+ use std::sync::Arc;
+ 
+-use super::StaticCompletion;
++use super::{StaticCompletion, custom_completions::get_command_arguments};
+ 
+ /// Used as the function `f` in find_map Traverse
+ ///
+@@ -512,27 +512,16 @@ impl NuCompleter {
+                         // resort to external completer set in config
+                         let config = self.engine_state.get_config();
+                         if let Some(closure) = config.completions.external.completer.as_ref() {
+-                            let mut text_spans: Vec<String> =
+-                                flatten_expression(working_set, element_expression)
+-                                    .iter()
+-                                    .map(|(span, shape)| {
+-                                        let bytes = if let FlatShape::External(span) = shape {
+-                                            // Use expanded alias span
+-                                            working_set.get_span_contents(**span)
+-                                        } else {
+-                                            working_set.get_span_contents(*span)
+-                                        };
+-                                        String::from_utf8_lossy(bytes).to_string()
+-                                    })
+-                                    .collect();
++                            let mut text_spans =
++                                get_command_arguments(working_set, element_expression);
+                             let mut new_span = span;
+                             // strip the placeholder
+-                            if strip && let Some(last) = text_spans.last_mut() {
+-                                last.pop();
++                            if strip && let Some(last) = text_spans.item.last_mut() {
++                                last.item.pop();
+                                 new_span = Span::new(span.start, span.end.saturating_sub(1));
+                             }
+                             if let Some(external_result) =
+-                                self.external_completion(closure, &text_spans, offset, new_span)
++                                self.external_completion(closure, text_spans, offset, new_span)
+                             {
+                                 // Prioritize external results over (sub)commands
+                                 suggestions.splice(0..0, external_result);
+@@ -767,7 +756,10 @@ impl NuCompleter {
+     fn external_completion(
+         &self,
+         closure: &Closure,
+-        spans: &[String],
++        Spanned {
++            item: args,
++            span: args_span,
++        }: Spanned<Vec<Spanned<String>>>,
+         offset: usize,
+         span: Span,
+     ) -> Option<Vec<SemanticSuggestion>> {
+@@ -783,11 +775,10 @@ impl NuCompleter {
+             callee_stack.add_var(
+                 var_id,
+                 Value::list(
+-                    spans
+-                        .iter()
+-                        .map(|it| Value::string(it, Span::unknown()))
++                    args.into_iter()
++                        .map(|Spanned { item, span }| Value::string(item, span))
+                         .collect(),
+-                    Span::unknown(),
++                    args_span,
+                 ),
+             );
+         }
+diff --git a/crates/nu-cli/src/completions/custom_completions.rs b/crates/nu-cli/src/completions/custom_completions.rs
+index ef0611693d1d8..e57f837821cea 100644
+--- a/crates/nu-cli/src/completions/custom_completions.rs
++++ b/crates/nu-cli/src/completions/custom_completions.rs
+@@ -3,8 +3,9 @@ use crate::completions::{
+     completer::map_value_completions,
+ };
+ use nu_engine::eval_call;
++use nu_parser::{FlatShape, flatten_expression};
+ use nu_protocol::{
+-    DeclId, PipelineData, Span, Type, Value,
++    DeclId, IntoSpanned, PipelineData, Span, Spanned, Type, Value,
+     ast::{Argument, Call, Expr, Expression},
+     debugger::WithoutDebug,
+     engine::{EngineState, Stack, StateWorkingSet},
+@@ -166,3 +167,24 @@ impl<T: Completer> Completer for CustomCompletion<T> {
+         }
+     }
+ }
++
++pub fn get_command_arguments(
++    working_set: &StateWorkingSet<'_>,
++    element_expression: &Expression,
++) -> Spanned<Vec<Spanned<String>>> {
++    let span = element_expression.span(&working_set);
++    flatten_expression(working_set, element_expression)
++        .iter()
++        .map(|(span, shape)| {
++            let bytes = working_set.get_span_contents(match shape {
++                // Use expanded alias span
++                FlatShape::External(span) => **span,
++                _ => *span,
++            });
++            String::from_utf8_lossy(bytes)
++                .into_owned()
++                .into_spanned(*span)
++        })
++        .collect::<Vec<_>>()
++        .into_spanned(span)
++}
+
+From efac294569b3014b9d8cebba4479d7b7ad1b7cbd Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Fri, 26 Sep 2025 13:11:18 +0300
+Subject: [PATCH 05/16] refactor: implement ExternalCompletion: Completer
+
+---
+ crates/nu-cli/src/completions/completer.rs    | 101 ++++----------
+ .../src/completions/custom_completions.rs     | 127 +++++++++++++++++-
+ 2 files changed, 148 insertions(+), 80 deletions(-)
+
+diff --git a/crates/nu-cli/src/completions/completer.rs b/crates/nu-cli/src/completions/completer.rs
+index 48b7f2981f2dc..4894704a57754 100644
+--- a/crates/nu-cli/src/completions/completer.rs
++++ b/crates/nu-cli/src/completions/completer.rs
+@@ -5,18 +5,16 @@ use crate::completions::{
+     base::{SemanticSuggestion, SuggestionKind},
+ };
+ use nu_color_config::{color_record_to_nustyle, lookup_ansi_color_style};
+-use nu_engine::eval_block;
+ use nu_parser::{parse, parse_module_file_or_dir};
+ use nu_protocol::{
+-    Completion, PipelineData, Span, Spanned, Type, Value,
++    Completion, Span, Type, Value,
+     ast::{Argument, Block, Expr, Expression, FindMapResult, ListItem, Traverse},
+-    debugger::WithoutDebug,
+-    engine::{Closure, EngineState, Stack, StateWorkingSet},
++    engine::{EngineState, Stack, StateWorkingSet},
+ };
+ use reedline::{Completer as ReedlineCompleter, Suggestion};
+ use std::sync::Arc;
+ 
+-use super::{StaticCompletion, custom_completions::get_command_arguments};
++use super::{StaticCompletion, custom_completions::ExternalCompletion};
+ 
+ /// Used as the function `f` in find_map Traverse
+ ///
+@@ -509,25 +507,31 @@ impl NuCompleter {
+                                 }
+                             }
+                         }
++
+                         // resort to external completer set in config
+-                        let config = self.engine_state.get_config();
+-                        if let Some(closure) = config.completions.external.completer.as_ref() {
+-                            let mut text_spans =
+-                                get_command_arguments(working_set, element_expression);
+-                            let mut new_span = span;
+-                            // strip the placeholder
+-                            if strip && let Some(last) = text_spans.item.last_mut() {
+-                                last.item.pop();
+-                                new_span = Span::new(span.start, span.end.saturating_sub(1));
+-                            }
+-                            if let Some(external_result) =
+-                                self.external_completion(closure, text_spans, offset, new_span)
+-                            {
++                        let closure = self
++                            .engine_state
++                            .get_config()
++                            .completions
++                            .external
++                            .completer
++                            .as_ref();
++
++                        if let Some(closure) = closure {
++                            let mut external_completion =
++                                ExternalCompletion::new(closure, element_expression, strip);
++
++                            let ctx = Context::new(working_set, span, b"", offset);
++                            let external_results =
++                                self.process_completion(&mut external_completion, &ctx);
++
++                            if !external_completion.need_fallback {
+                                 // Prioritize external results over (sub)commands
+-                                suggestions.splice(0..0, external_result);
++                                suggestions.splice(0..0, external_results);
+                                 return suggestions;
+                             }
+                         }
++
+                         // for external path arguments with spaces, please check issue #15790
+                         if suggestions.is_empty() {
+                             let (new_span, prefix) =
+@@ -752,65 +756,6 @@ impl NuCompleter {
+             &options,
+         )
+     }
+-
+-    fn external_completion(
+-        &self,
+-        closure: &Closure,
+-        Spanned {
+-            item: args,
+-            span: args_span,
+-        }: Spanned<Vec<Spanned<String>>>,
+-        offset: usize,
+-        span: Span,
+-    ) -> Option<Vec<SemanticSuggestion>> {
+-        let block = self.engine_state.get_block(closure.block_id);
+-        let mut callee_stack = self
+-            .stack
+-            .captures_to_stack_preserve_out_dest(closure.captures.clone());
+-
+-        // Line
+-        if let Some(pos_arg) = block.signature.required_positional.first()
+-            && let Some(var_id) = pos_arg.var_id
+-        {
+-            callee_stack.add_var(
+-                var_id,
+-                Value::list(
+-                    args.into_iter()
+-                        .map(|Spanned { item, span }| Value::string(item, span))
+-                        .collect(),
+-                    args_span,
+-                ),
+-            );
+-        }
+-
+-        let result = eval_block::<WithoutDebug>(
+-            &self.engine_state,
+-            &mut callee_stack,
+-            block,
+-            PipelineData::empty(),
+-        )
+-        .map(|p| p.body);
+-
+-        match result.and_then(|data| data.into_value(span)) {
+-            Ok(Value::List { vals, .. }) => {
+-                let result =
+-                    map_value_completions(vals.iter(), Span::new(span.start, span.end), offset);
+-                Some(result)
+-            }
+-            Ok(Value::Nothing { .. }) => None,
+-            Ok(value) => {
+-                log::error!(
+-                    "External completer returned invalid value of type {}",
+-                    value.get_type()
+-                );
+-                Some(vec![])
+-            }
+-            Err(err) => {
+-                log::error!("failed to eval completer block: {err}");
+-                Some(vec![])
+-            }
+-        }
+-    }
+ }
+ 
+ impl ReedlineCompleter for NuCompleter {
+diff --git a/crates/nu-cli/src/completions/custom_completions.rs b/crates/nu-cli/src/completions/custom_completions.rs
+index e57f837821cea..106f82cdea5a6 100644
+--- a/crates/nu-cli/src/completions/custom_completions.rs
++++ b/crates/nu-cli/src/completions/custom_completions.rs
+@@ -5,10 +5,10 @@ use crate::completions::{
+ use nu_engine::eval_call;
+ use nu_parser::{FlatShape, flatten_expression};
+ use nu_protocol::{
+-    DeclId, IntoSpanned, PipelineData, Span, Spanned, Type, Value,
++    DeclId, IntoSpanned, PipelineData, ShellError, Span, Spanned, Type, Value,
+     ast::{Argument, Call, Expr, Expression},
+     debugger::WithoutDebug,
+-    engine::{EngineState, Stack, StateWorkingSet},
++    engine::{Closure, EngineState, Stack, StateWorkingSet},
+ };
+ use std::collections::HashMap;
+ 
+@@ -168,6 +168,82 @@ impl<T: Completer> Completer for CustomCompletion<T> {
+     }
+ }
+ 
++pub struct ExternalCompletion<'a> {
++    closure: &'a Closure,
++    expression: &'a Expression,
++    strip: bool,
++    pub need_fallback: bool,
++}
++
++impl<'a> ExternalCompletion<'a> {
++    pub fn new(closure: &'a Closure, expression: &'a Expression, strip: bool) -> Self {
++        Self {
++            closure,
++            expression,
++            strip,
++            need_fallback: false,
++        }
++    }
++}
++
++impl<'e> Completer for ExternalCompletion<'e> {
++    fn fetch(
++        &mut self,
++        working_set: &StateWorkingSet,
++        stack: &Stack,
++        _prefix: impl AsRef<str>,
++        span: Span,
++        offset: usize,
++        _options: &CompletionOptions,
++    ) -> Vec<SemanticSuggestion> {
++        let Spanned {
++            item: mut args,
++            span: args_span,
++        } = get_command_arguments(working_set, self.expression);
++        let mut new_span = span;
++        // strip the placeholder
++        if self.strip
++            && let Some(last) = args.last_mut()
++        {
++            last.item.pop();
++            new_span = Span::new(span.start, span.end.saturating_sub(1));
++        }
++
++        let block = working_set.permanent_state.get_block(self.closure.block_id);
++        let mut callee_stack =
++            stack.captures_to_stack_preserve_out_dest(self.closure.captures.clone());
++
++        if let Some(pos_arg) = block.signature.required_positional.first()
++            && let Some(var_id) = pos_arg.var_id
++        {
++            callee_stack.add_var(
++                var_id,
++                Value::list(
++                    args.into_iter()
++                        .map(|Spanned { item, span }| Value::string(item, span))
++                        .collect(),
++                    args_span,
++                ),
++            );
++        }
++
++        let result = nu_engine::eval_block::<WithoutDebug>(
++            working_set.permanent_state,
++            &mut callee_stack,
++            block,
++            PipelineData::empty(),
++        )
++        .map(|p| p.body);
++
++        if let Some(results) = convert_whole_command_completion_results(offset, new_span, result) {
++            results
++        } else {
++            self.need_fallback = true;
++            vec![]
++        }
++    }
++}
++
+ pub fn get_command_arguments(
+     working_set: &StateWorkingSet<'_>,
+     element_expression: &Expression,
+@@ -188,3 +264,50 @@ pub fn get_command_arguments(
+         .collect::<Vec<_>>()
+         .into_spanned(span)
+ }
++
++/// Converts the output of the external completion closure and whole command custom completion
++/// commands'
++fn convert_whole_command_completion_results(
++    offset: usize,
++    span: Span,
++    result: Result<PipelineData, nu_protocol::ShellError>,
++) -> Option<Vec<SemanticSuggestion>> {
++    let value = match result.and_then(|pipeline_data| pipeline_data.into_value(span)) {
++        Ok(value) => value,
++        Err(err) => {
++            log::error!(
++                "{}",
++                ShellError::GenericError {
++                    error: "nu::shell::completion".into(),
++                    msg: "failed to eval completer block".into(),
++                    span: None,
++                    help: None,
++                    inner: vec![err],
++                }
++            );
++            return Some(vec![]);
++        }
++    };
++
++    match value {
++        Value::List { vals, .. } => Some(map_value_completions(
++            vals.iter(),
++            Span::new(span.start, span.end),
++            offset,
++        )),
++        Value::Nothing { .. } => None,
++        _ => {
++            log::error!(
++                "{}",
++                ShellError::GenericError {
++                    error: "nu::shell::completion".into(),
++                    msg: "completer returned invalid value of type".into(),
++                    span: None,
++                    help: None,
++                    inner: vec![],
++                },
++            );
++            Some(vec![])
++        }
++    }
++}
+
+From 8bf5d6afb29820f04f7e5ed3f44e17f6c86507b7 Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Fri, 26 Sep 2025 15:49:11 +0300
+Subject: [PATCH 06/16] feat: implement CustomCommandWideCompletion
+
+---
+ crates/nu-cli/src/completions/completer.rs    | 53 ++++++++++-
+ .../src/completions/custom_completions.rs     | 93 +++++++++++++++++++
+ 2 files changed, 143 insertions(+), 3 deletions(-)
+
+diff --git a/crates/nu-cli/src/completions/completer.rs b/crates/nu-cli/src/completions/completer.rs
+index 4894704a57754..fcb33c26e47d7 100644
+--- a/crates/nu-cli/src/completions/completer.rs
++++ b/crates/nu-cli/src/completions/completer.rs
+@@ -14,7 +14,10 @@ use nu_protocol::{
+ use reedline::{Completer as ReedlineCompleter, Suggestion};
+ use std::sync::Arc;
+ 
+-use super::{StaticCompletion, custom_completions::ExternalCompletion};
++use super::{
++    StaticCompletion,
++    custom_completions::{CustomCommandWideCompletion, ExternalCompletion},
++};
+ 
+ /// Used as the function `f` in find_map Traverse
+ ///
+@@ -356,11 +359,11 @@ impl NuCompleter {
+                         continue;
+                     }
+ 
++                    let signature = working_set.get_decl(call.decl_id).signature();
++
+                     // Get custom completion from PositionalArg or Flag
+                     let completion = {
+                         // Check PositionalArg or Flag from Signature
+-                        let signature = working_set.get_decl(call.decl_id).signature();
+-
+                         match arg {
+                             // For named arguments, check Flag
+                             Argument::Named((name, short, value)) => {
+@@ -433,6 +436,50 @@ impl NuCompleter {
+                                 return suggestions;
+                             }
+                         }
++                    } else if let Some(command_wide_completer) = signature.complete {
++                        let global_completer = self
++                            .engine_state
++                            .get_config()
++                            .completions
++                            .external
++                            .completer
++                            .as_ref();
++
++                        match (command_wide_completer, global_completer) {
++                            (Some(completer_decl_id), _) => {
++                                let mut completion = CustomCommandWideCompletion::new(
++                                    completer_decl_id,
++                                    element_expression,
++                                    strip,
++                                );
++
++                                let ctx = Context::new(working_set, span, b"", offset);
++                                let results = self.process_completion(&mut completion, &ctx);
++
++                                if !completion.need_fallback {
++                                    // Prioritize external results over (sub)commands
++                                    suggestions.splice(0..0, results);
++                                    return suggestions;
++                                }
++                            }
++                            (None, Some(completer_closure)) => {
++                                let mut completion = ExternalCompletion::new(
++                                    completer_closure,
++                                    element_expression,
++                                    strip,
++                                );
++
++                                let ctx = Context::new(working_set, span, b"", offset);
++                                let results = self.process_completion(&mut completion, &ctx);
++
++                                if !completion.need_fallback {
++                                    // Prioritize external results over (sub)commands
++                                    suggestions.splice(0..0, results);
++                                    return suggestions;
++                                }
++                            }
++                            (None, None) => {}
++                        }
+                     }
+ 
+                     // normal arguments completion
+diff --git a/crates/nu-cli/src/completions/custom_completions.rs b/crates/nu-cli/src/completions/custom_completions.rs
+index 106f82cdea5a6..eff4a8e1461a5 100644
+--- a/crates/nu-cli/src/completions/custom_completions.rs
++++ b/crates/nu-cli/src/completions/custom_completions.rs
+@@ -265,6 +265,99 @@ pub fn get_command_arguments(
+         .into_spanned(span)
+ }
+ 
++pub struct CustomCommandWideCompletion<'e> {
++    decl_id: DeclId,
++    expression: &'e Expression,
++    strip: bool,
++    pub need_fallback: bool,
++}
++
++impl<'a> CustomCommandWideCompletion<'a> {
++    pub fn new(completer_decl_id: DeclId, expression: &'a Expression, strip: bool) -> Self {
++        Self {
++            decl_id: completer_decl_id,
++            expression,
++            strip,
++            need_fallback: false,
++        }
++    }
++}
++
++impl<'a> Completer for CustomCommandWideCompletion<'a> {
++    fn fetch(
++        &mut self,
++        working_set: &StateWorkingSet,
++        stack: &Stack,
++        _prefix: impl AsRef<str>,
++        span: Span,
++        offset: usize,
++        _options: &CompletionOptions,
++    ) -> Vec<SemanticSuggestion> {
++        let Some(block_id) = working_set.get_decl(self.decl_id).block_id() else {
++            self.need_fallback = true;
++            return vec![];
++        };
++        let block = working_set.get_block(block_id);
++
++        let Spanned {
++            item: mut args,
++            span: args_span,
++        } = get_command_arguments(working_set, self.expression);
++
++        let mut new_span = span;
++        // strip the placeholder
++        if self.strip
++            && let Some(last) = args.last_mut()
++        {
++            last.item.pop();
++            new_span = Span::new(span.start, span.end.saturating_sub(1));
++        }
++
++        let Some(var_id) = block
++            .signature
++            .required_positional
++            .first()
++            .and_then(|pos_arg| pos_arg.var_id)
++        else {
++            // TODO: raise an error
++            return vec![];
++        };
++
++        let mut stack_mut = stack.clone();
++        stack_mut.add_var(
++            var_id,
++            Value::list(
++                args.into_iter()
++                    .map(|Spanned { item, span }| Value::string(item, span))
++                    .collect(),
++                args_span,
++            ),
++        );
++        let mut new_engine_state;
++        let engine_state = if self.decl_id.get() < working_set.permanent_state.num_decls() {
++            working_set.permanent_state
++        } else {
++            new_engine_state = working_set.permanent_state.clone();
++            let _ = new_engine_state.merge_delta(working_set.delta.clone());
++            &new_engine_state
++        };
++        let result = nu_engine::eval_block::<WithoutDebug>(
++            engine_state,
++            &mut stack_mut,
++            block,
++            PipelineData::empty(),
++        )
++        .map(|p| p.body);
++
++        if let Some(results) = convert_whole_command_completion_results(offset, new_span, result) {
++            results
++        } else {
++            self.need_fallback = true;
++            vec![]
++        }
++    }
++}
++
+ /// Converts the output of the external completion closure and whole command custom completion
+ /// commands'
+ fn convert_whole_command_completion_results(
+
+From 672223cdd5db1b115fab1bc612a01170689f1040 Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Sat, 27 Sep 2025 15:08:01 +0300
+Subject: [PATCH 07/16] refactor: unify ExternalCompletion and
+ CustomCommandWideCompletion
+
+---
+ crates/nu-cli/src/completions/completer.rs    |  92 +++++------
+ .../src/completions/custom_completions.rs     | 156 ++++++------------
+ 2 files changed, 85 insertions(+), 163 deletions(-)
+
+diff --git a/crates/nu-cli/src/completions/completer.rs b/crates/nu-cli/src/completions/completer.rs
+index fcb33c26e47d7..a77e367d07b9a 100644
+--- a/crates/nu-cli/src/completions/completer.rs
++++ b/crates/nu-cli/src/completions/completer.rs
+@@ -14,10 +14,7 @@ use nu_protocol::{
+ use reedline::{Completer as ReedlineCompleter, Suggestion};
+ use std::sync::Arc;
+ 
+-use super::{
+-    StaticCompletion,
+-    custom_completions::{CustomCommandWideCompletion, ExternalCompletion},
+-};
++use super::{StaticCompletion, custom_completions::CommandWideCompletion};
+ 
+ /// Used as the function `f` in find_map Traverse
+ ///
+@@ -437,48 +434,38 @@ impl NuCompleter {
+                             }
+                         }
+                     } else if let Some(command_wide_completer) = signature.complete {
+-                        let global_completer = self
+-                            .engine_state
+-                            .get_config()
+-                            .completions
+-                            .external
+-                            .completer
+-                            .as_ref();
+-
+-                        match (command_wide_completer, global_completer) {
+-                            (Some(completer_decl_id), _) => {
+-                                let mut completion = CustomCommandWideCompletion::new(
+-                                    completer_decl_id,
+-                                    element_expression,
+-                                    strip,
+-                                );
+-
+-                                let ctx = Context::new(working_set, span, b"", offset);
+-                                let results = self.process_completion(&mut completion, &ctx);
+-
+-                                if !completion.need_fallback {
+-                                    // Prioritize external results over (sub)commands
+-                                    suggestions.splice(0..0, results);
+-                                    return suggestions;
+-                                }
+-                            }
+-                            (None, Some(completer_closure)) => {
+-                                let mut completion = ExternalCompletion::new(
+-                                    completer_closure,
+-                                    element_expression,
+-                                    strip,
+-                                );
++                        let completion = match command_wide_completer {
++                            Some(decl_id) => CommandWideCompletion::command(
++                                working_set,
++                                decl_id,
++                                element_expression,
++                                strip,
++                            ),
++                            None => self
++                                .engine_state
++                                .get_config()
++                                .completions
++                                .external
++                                .completer
++                                .as_ref()
++                                .map(|closure| {
++                                    CommandWideCompletion::closure(
++                                        closure,
++                                        element_expression,
++                                        strip,
++                                    )
++                                }),
++                        };
+ 
+-                                let ctx = Context::new(working_set, span, b"", offset);
+-                                let results = self.process_completion(&mut completion, &ctx);
++                        if let Some(mut completion) = completion {
++                            let ctx = Context::new(working_set, span, b"", offset);
++                            let results = self.process_completion(&mut completion, &ctx);
+ 
+-                                if !completion.need_fallback {
+-                                    // Prioritize external results over (sub)commands
+-                                    suggestions.splice(0..0, results);
+-                                    return suggestions;
+-                                }
++                            if !completion.need_fallback {
++                                // Prioritize external results over (sub)commands
++                                suggestions.splice(0..0, results);
++                                return suggestions;
+                             }
+-                            (None, None) => {}
+                         }
+                     }
+ 
+@@ -556,25 +543,24 @@ impl NuCompleter {
+                         }
+ 
+                         // resort to external completer set in config
+-                        let closure = self
++                        let completion = self
+                             .engine_state
+                             .get_config()
+                             .completions
+                             .external
+                             .completer
+-                            .as_ref();
+-
+-                        if let Some(closure) = closure {
+-                            let mut external_completion =
+-                                ExternalCompletion::new(closure, element_expression, strip);
++                            .as_ref()
++                            .map(|closure| {
++                                CommandWideCompletion::closure(closure, element_expression, strip)
++                            });
+ 
++                        if let Some(mut completion) = completion {
+                             let ctx = Context::new(working_set, span, b"", offset);
+-                            let external_results =
+-                                self.process_completion(&mut external_completion, &ctx);
++                            let results = self.process_completion(&mut completion, &ctx);
+ 
+-                            if !external_completion.need_fallback {
++                            if !completion.need_fallback {
+                                 // Prioritize external results over (sub)commands
+-                                suggestions.splice(0..0, external_results);
++                                suggestions.splice(0..0, results);
+                                 return suggestions;
+                             }
+                         }
+diff --git a/crates/nu-cli/src/completions/custom_completions.rs b/crates/nu-cli/src/completions/custom_completions.rs
+index eff4a8e1461a5..0c6e57220940e 100644
+--- a/crates/nu-cli/src/completions/custom_completions.rs
++++ b/crates/nu-cli/src/completions/custom_completions.rs
+@@ -5,7 +5,7 @@ use crate::completions::{
+ use nu_engine::eval_call;
+ use nu_parser::{FlatShape, flatten_expression};
+ use nu_protocol::{
+-    DeclId, IntoSpanned, PipelineData, ShellError, Span, Spanned, Type, Value,
++    BlockId, DeclId, IntoSpanned, PipelineData, ShellError, Span, Spanned, Type, Value, VarId,
+     ast::{Argument, Call, Expr, Expression},
+     debugger::WithoutDebug,
+     engine::{Closure, EngineState, Stack, StateWorkingSet},
+@@ -168,82 +168,6 @@ impl<T: Completer> Completer for CustomCompletion<T> {
+     }
+ }
+ 
+-pub struct ExternalCompletion<'a> {
+-    closure: &'a Closure,
+-    expression: &'a Expression,
+-    strip: bool,
+-    pub need_fallback: bool,
+-}
+-
+-impl<'a> ExternalCompletion<'a> {
+-    pub fn new(closure: &'a Closure, expression: &'a Expression, strip: bool) -> Self {
+-        Self {
+-            closure,
+-            expression,
+-            strip,
+-            need_fallback: false,
+-        }
+-    }
+-}
+-
+-impl<'e> Completer for ExternalCompletion<'e> {
+-    fn fetch(
+-        &mut self,
+-        working_set: &StateWorkingSet,
+-        stack: &Stack,
+-        _prefix: impl AsRef<str>,
+-        span: Span,
+-        offset: usize,
+-        _options: &CompletionOptions,
+-    ) -> Vec<SemanticSuggestion> {
+-        let Spanned {
+-            item: mut args,
+-            span: args_span,
+-        } = get_command_arguments(working_set, self.expression);
+-        let mut new_span = span;
+-        // strip the placeholder
+-        if self.strip
+-            && let Some(last) = args.last_mut()
+-        {
+-            last.item.pop();
+-            new_span = Span::new(span.start, span.end.saturating_sub(1));
+-        }
+-
+-        let block = working_set.permanent_state.get_block(self.closure.block_id);
+-        let mut callee_stack =
+-            stack.captures_to_stack_preserve_out_dest(self.closure.captures.clone());
+-
+-        if let Some(pos_arg) = block.signature.required_positional.first()
+-            && let Some(var_id) = pos_arg.var_id
+-        {
+-            callee_stack.add_var(
+-                var_id,
+-                Value::list(
+-                    args.into_iter()
+-                        .map(|Spanned { item, span }| Value::string(item, span))
+-                        .collect(),
+-                    args_span,
+-                ),
+-            );
+-        }
+-
+-        let result = nu_engine::eval_block::<WithoutDebug>(
+-            working_set.permanent_state,
+-            &mut callee_stack,
+-            block,
+-            PipelineData::empty(),
+-        )
+-        .map(|p| p.body);
+-
+-        if let Some(results) = convert_whole_command_completion_results(offset, new_span, result) {
+-            results
+-        } else {
+-            self.need_fallback = true;
+-            vec![]
+-        }
+-    }
+-}
+-
+ pub fn get_command_arguments(
+     working_set: &StateWorkingSet<'_>,
+     element_expression: &Expression,
+@@ -265,17 +189,38 @@ pub fn get_command_arguments(
+         .into_spanned(span)
+ }
+ 
+-pub struct CustomCommandWideCompletion<'e> {
+-    decl_id: DeclId,
++pub struct CommandWideCompletion<'e> {
++    block_id: BlockId,
++    captures: Vec<(VarId, Value)>,
+     expression: &'e Expression,
+     strip: bool,
+     pub need_fallback: bool,
+ }
+ 
+-impl<'a> CustomCommandWideCompletion<'a> {
+-    pub fn new(completer_decl_id: DeclId, expression: &'a Expression, strip: bool) -> Self {
++impl<'a> CommandWideCompletion<'a> {
++    pub fn command(
++        working_set: &StateWorkingSet<'_>,
++        decl_id: DeclId,
++        expression: &'a Expression,
++        strip: bool,
++    ) -> Option<Self> {
++        let block_id = (decl_id.get() < working_set.num_decls())
++            .then(|| working_set.get_decl(decl_id))
++            .and_then(|command| command.block_id())?;
++
++        Some(Self {
++            block_id,
++            captures: vec![],
++            expression,
++            strip,
++            need_fallback: false,
++        })
++    }
++
++    pub fn closure(closure: &'a Closure, expression: &'a Expression, strip: bool) -> Self {
+         Self {
+-            decl_id: completer_decl_id,
++            block_id: closure.block_id,
++            captures: closure.captures.clone(),
+             expression,
+             strip,
+             need_fallback: false,
+@@ -283,7 +228,7 @@ impl<'a> CustomCommandWideCompletion<'a> {
+     }
+ }
+ 
+-impl<'a> Completer for CustomCommandWideCompletion<'a> {
++impl<'a> Completer for CommandWideCompletion<'a> {
+     fn fetch(
+         &mut self,
+         working_set: &StateWorkingSet,
+@@ -293,12 +238,6 @@ impl<'a> Completer for CustomCommandWideCompletion<'a> {
+         offset: usize,
+         _options: &CompletionOptions,
+     ) -> Vec<SemanticSuggestion> {
+-        let Some(block_id) = working_set.get_decl(self.decl_id).block_id() else {
+-            self.need_fallback = true;
+-            return vec![];
+-        };
+-        let block = working_set.get_block(block_id);
+-
+         let Spanned {
+             item: mut args,
+             span: args_span,
+@@ -313,37 +252,34 @@ impl<'a> Completer for CustomCommandWideCompletion<'a> {
+             new_span = Span::new(span.start, span.end.saturating_sub(1));
+         }
+ 
+-        let Some(var_id) = block
+-            .signature
+-            .required_positional
+-            .first()
+-            .and_then(|pos_arg| pos_arg.var_id)
+-        else {
+-            // TODO: raise an error
+-            return vec![];
+-        };
++        let block = working_set.get_block(self.block_id);
++        let mut callee_stack = stack.captures_to_stack_preserve_out_dest(self.captures.clone());
+ 
+-        let mut stack_mut = stack.clone();
+-        stack_mut.add_var(
+-            var_id,
+-            Value::list(
+-                args.into_iter()
+-                    .map(|Spanned { item, span }| Value::string(item, span))
+-                    .collect(),
+-                args_span,
+-            ),
+-        );
++        if let Some(pos_arg) = block.signature.required_positional.first()
++            && let Some(var_id) = pos_arg.var_id
++        {
++            callee_stack.add_var(
++                var_id,
++                Value::list(
++                    args.into_iter()
++                        .map(|Spanned { item, span }| Value::string(item, span))
++                        .collect(),
++                    args_span,
++                ),
++            );
++        }
+         let mut new_engine_state;
+-        let engine_state = if self.decl_id.get() < working_set.permanent_state.num_decls() {
++        let engine_state = if self.block_id.get() < working_set.permanent_state.num_decls() {
+             working_set.permanent_state
+         } else {
+             new_engine_state = working_set.permanent_state.clone();
+             let _ = new_engine_state.merge_delta(working_set.delta.clone());
+             &new_engine_state
+         };
++
+         let result = nu_engine::eval_block::<WithoutDebug>(
+             engine_state,
+-            &mut stack_mut,
++            &mut callee_stack,
+             block,
+             PipelineData::empty(),
+         )
+
+From b39847e16c51e9d064fbbe5658851b56211b4927 Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Tue, 30 Sep 2025 12:01:54 +0300
+Subject: [PATCH 08/16] refactor: add subcommand for explicitness
+
+---
+ .../src/core_commands/attr/complete.rs        | 71 +++++++++++++++----
+ .../nu-cmd-lang/src/core_commands/attr/mod.rs |  2 +-
+ crates/nu-cmd-lang/src/default_context.rs     |  1 +
+ crates/nu-parser/src/parse_keywords.rs        | 22 ++++--
+ 4 files changed, 75 insertions(+), 21 deletions(-)
+
+diff --git a/crates/nu-cmd-lang/src/core_commands/attr/complete.rs b/crates/nu-cmd-lang/src/core_commands/attr/complete.rs
+index 47b264b6cdd35..afaab913c55a5 100644
+--- a/crates/nu-cmd-lang/src/core_commands/attr/complete.rs
++++ b/crates/nu-cmd-lang/src/core_commands/attr/complete.rs
+@@ -10,12 +10,9 @@ impl Command for AttrComplete {
+ 
+     fn signature(&self) -> Signature {
+         Signature::build("attr complete")
+-            .input_output_types(vec![
+-                (Type::Nothing, Type::Nothing),
+-                (Type::Nothing, Type::String),
+-            ])
++            .input_output_type(Type::Nothing, Type::String)
+             .allow_variants_without_examples(true)
+-            .optional(
++            .required(
+                 "completer",
+                 SyntaxShape::String,
+                 "Name of the completion command command.",
+@@ -24,7 +21,7 @@ impl Command for AttrComplete {
+     }
+ 
+     fn description(&self) -> &str {
+-        "Attribute for enabling use of the external completer, or addition of a custom one, to command."
++        "Attribute for adding a custom completer that acts on the whole command."
+     }
+ 
+     fn run(
+@@ -34,8 +31,8 @@ impl Command for AttrComplete {
+         call: &Call,
+         _input: PipelineData,
+     ) -> Result<PipelineData, ShellError> {
+-        let arg: Option<Spanned<String>> = call.opt(engine_state, stack, 0)?;
+-        run_impl(arg, call.span())
++        let arg: Spanned<String> = call.req(engine_state, stack, 0)?;
++        run_impl(arg)
+     }
+ 
+     fn run_const(
+@@ -44,8 +41,8 @@ impl Command for AttrComplete {
+         call: &Call,
+         _input: PipelineData,
+     ) -> Result<PipelineData, ShellError> {
+-        let arg: Option<Spanned<String>> = call.opt_const(working_set, 0)?;
+-        run_impl(arg, call.span())
++        let arg: Spanned<String> = call.req_const(working_set, 0)?;
++        run_impl(arg)
+     }
+ 
+     fn is_const(&self) -> bool {
+@@ -57,9 +54,53 @@ impl Command for AttrComplete {
+     }
+ }
+ 
+-fn run_impl(arg: Option<Spanned<String>>, head: Span) -> Result<PipelineData, ShellError> {
+-    Ok(arg
+-        .map(|Spanned { item, span }| Value::string(item, span))
+-        .unwrap_or(Value::nothing(head))
+-        .into_pipeline_data())
++fn run_impl(Spanned { item, span }: Spanned<String>) -> Result<PipelineData, ShellError> {
++    Ok(Value::string(item, span).into_pipeline_data())
++}
++
++#[derive(Clone)]
++pub struct AttrCompleteExternal;
++
++impl Command for AttrCompleteExternal {
++    fn name(&self) -> &str {
++        "attr complete external"
++    }
++
++    fn signature(&self) -> Signature {
++        Signature::build("attr complete external")
++            .input_output_type(Type::Nothing, Type::Nothing)
++            .allow_variants_without_examples(true)
++            .category(Category::Core)
++    }
++
++    fn description(&self) -> &str {
++        "Attribute for enabling use of the external completer for internal commands."
++    }
++
++    fn run(
++        &self,
++        _: &EngineState,
++        _: &mut Stack,
++        _: &Call,
++        _: PipelineData,
++    ) -> Result<PipelineData, ShellError> {
++        Ok(PipelineData::empty())
++    }
++
++    fn run_const(
++        &self,
++        _: &StateWorkingSet,
++        _: &Call,
++        _: PipelineData,
++    ) -> Result<PipelineData, ShellError> {
++        Ok(PipelineData::empty())
++    }
++
++    fn is_const(&self) -> bool {
++        true
++    }
++
++    fn examples(&self) -> Vec<Example<'_>> {
++        vec![]
++    }
+ }
+diff --git a/crates/nu-cmd-lang/src/core_commands/attr/mod.rs b/crates/nu-cmd-lang/src/core_commands/attr/mod.rs
+index b6ef2dc6ea8b3..518371d0b0ecf 100644
+--- a/crates/nu-cmd-lang/src/core_commands/attr/mod.rs
++++ b/crates/nu-cmd-lang/src/core_commands/attr/mod.rs
+@@ -7,7 +7,7 @@ mod search_terms;
+ 
+ pub use attr_::Attr;
+ pub use category::AttrCategory;
+-pub use complete::AttrComplete;
++pub use complete::{AttrComplete, AttrCompleteExternal};
+ pub use deprecated::AttrDeprecated;
+ pub use example::AttrExample;
+ pub use search_terms::AttrSearchTerms;
+diff --git a/crates/nu-cmd-lang/src/default_context.rs b/crates/nu-cmd-lang/src/default_context.rs
+index 16892ae0cd795..806da795a3b8d 100644
+--- a/crates/nu-cmd-lang/src/default_context.rs
++++ b/crates/nu-cmd-lang/src/default_context.rs
+@@ -22,6 +22,7 @@ pub fn add_default_context(mut engine_state: EngineState) -> EngineState {
+             Attr,
+             AttrCategory,
+             AttrComplete,
++            AttrCompleteExternal,
+             AttrDeprecated,
+             AttrExample,
+             AttrSearchTerms,
+diff --git a/crates/nu-parser/src/parse_keywords.rs b/crates/nu-parser/src/parse_keywords.rs
+index 714e1165eeb8e..b1d6de06d478f 100644
+--- a/crates/nu-parser/src/parse_keywords.rs
++++ b/crates/nu-parser/src/parse_keywords.rs
+@@ -1013,8 +1013,8 @@ fn handle_special_attributes(
+                     working_set.error(e.wrap(working_set, val_span));
+                 }
+             },
+-            "complete" => match <Option<Spanned<String>>>::from_value(value) {
+-                Ok(Some(Spanned { item, span })) => {
++            "complete" => match <Spanned<String>>::from_value(value) {
++                Ok(Spanned { item, span }) => {
+                     if let Some(decl) = working_set.find_decl(item.as_bytes()) {
+                         // TODO: Enforce command signature? Not before settling on a unified
+                         // custom completion api
+@@ -1023,9 +1023,6 @@ fn handle_special_attributes(
+                         working_set.error(ParseError::UnknownCommand(span));
+                     }
+                 }
+-                Ok(None) => {
+-                    signature.complete = Some(None);
+-                }
+                 Err(_) => {
+                     let e = ShellError::GenericError {
+                         error: "nu::shell::invalid_completer".into(),
+@@ -1037,6 +1034,21 @@ fn handle_special_attributes(
+                     working_set.error(e.wrap(working_set, val_span));
+                 }
+             },
++            "complete external" => match value {
++                Value::Nothing { .. } => {
++                    signature.complete = Some(None);
++                }
++                _ => {
++                    let e = ShellError::GenericError {
++                        error: "nu::shell::invalid_completer".into(),
++                        msg: "This attribute shouldn't return anything".into(),
++                        span: Some(val_span),
++                        help: Some("Is `attr complete` shadowed?".into()),
++                        inner: vec![],
++                    };
++                    working_set.error(e.wrap(working_set, val_span));
++                }
++            },
+             _ => {
+                 attribute_vals.push((name, value));
+             }
+
+From c43faafa9ed9f3c7c8bbadd96e62395022371fb0 Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Tue, 30 Sep 2025 11:19:51 +0300
+Subject: [PATCH 09/16] tests: added simple tests
+
+---
+ crates/nu-cli/tests/completions/mod.rs | 44 ++++++++++++++++++++++++++
+ 1 file changed, 44 insertions(+)
+
+diff --git a/crates/nu-cli/tests/completions/mod.rs b/crates/nu-cli/tests/completions/mod.rs
+index 6999609ed4d18..bbda5ea1e27cf 100644
+--- a/crates/nu-cli/tests/completions/mod.rs
++++ b/crates/nu-cli/tests/completions/mod.rs
+@@ -773,6 +773,50 @@ fn external_completer_invalid() {
+     assert!(suggestions.is_empty());
+ }
+ 
++#[test]
++fn command_wide_completion_external() {
++    let mut completer = custom_completer();
++
++    let sample = /* lang=nu */ r#"
++        @complete external
++        extern "gh" []
++
++        gh alias one two"#;
++
++    let suggestions = completer.complete(sample, sample.len());
++    let got = suggestions
++        .iter()
++        .map(|s| s.value.as_str())
++        .collect::<Vec<_>>();
++    let expacted = vec!["gh", "alias", "one", "two"];
++
++    assert_eq!(got, expacted);
++}
++
++#[test]
++fn command_wide_completion_custom() {
++    let mut completer = custom_completer();
++
++    let sample = /* lang=nu */ r#"
++        def "nu-complete foo" [spans: list] {
++            $spans ++ [some more]
++        }
++
++        @complete "nu-complete foo"
++        def --wrapped "foo" [...rest] {}
++
++        foo bar baz"#;
++
++    let suggestions = completer.complete(sample, sample.len());
++    let got = suggestions
++        .iter()
++        .map(|s| s.value.as_str())
++        .collect::<Vec<_>>();
++    let expacted = vec!["foo", "bar", "baz", "some", "more"];
++
++    assert_eq!(got, expacted);
++}
++
+ #[test]
+ fn file_completions() {
+     // Create a new engine
+
+From 945068d9dd5b4990e4dbef521846760f3bc0d3da Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Tue, 30 Sep 2025 11:19:51 +0300
+Subject: [PATCH 10/16] docs: adjust description, add examples
+
+---
+ .../src/core_commands/attr/complete.rs        | 27 ++++++++++++++++---
+ 1 file changed, 23 insertions(+), 4 deletions(-)
+
+diff --git a/crates/nu-cmd-lang/src/core_commands/attr/complete.rs b/crates/nu-cmd-lang/src/core_commands/attr/complete.rs
+index afaab913c55a5..252b0525b5feb 100644
+--- a/crates/nu-cmd-lang/src/core_commands/attr/complete.rs
++++ b/crates/nu-cmd-lang/src/core_commands/attr/complete.rs
+@@ -15,13 +15,13 @@ impl Command for AttrComplete {
+             .required(
+                 "completer",
+                 SyntaxShape::String,
+-                "Name of the completion command command.",
++                "Name of the completion command.",
+             )
+             .category(Category::Core)
+     }
+ 
+     fn description(&self) -> &str {
+-        "Attribute for adding a custom completer that acts on the whole command."
++        "Attribute for using another command as a completion source for all arguments."
+     }
+ 
+     fn run(
+@@ -50,7 +50,17 @@ impl Command for AttrComplete {
+     }
+ 
+     fn examples(&self) -> Vec<Example<'_>> {
+-        vec![]
++        vec![Example {
++            description: "Use another command as completion source",
++            example: "\
++                def complete-foo [spans: list<string>] {\n    \
++                    [bar baz qux spam eggs] | where $it not-in $spans\n\
++                }\n\n\
++                @complete 'complete-foo'\n\
++                def foo [...args] { $args }\
++            ",
++            result: None,
++        }]
+     }
+ }
+ 
+@@ -101,6 +111,15 @@ impl Command for AttrCompleteExternal {
+     }
+ 
+     fn examples(&self) -> Vec<Example<'_>> {
+-        vec![]
++        vec![Example {
++            description: "Use the external completer for a wrapper command",
++            example: "\
++                @complete external\n\
++                def --wrapped jc [...args] {\n    \
++                    ^jc ...$args | from json\n\
++                }\
++            ",
++            result: None,
++        }]
+     }
+ }
+
+From ba96c9c95360ec5632e9e38f61e0b4a068151750 Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Thu, 2 Oct 2025 23:21:51 +0300
+Subject: [PATCH 11/16] adjustments after review
+
+---
+ crates/nu-cli/src/completions/completer.rs | 10 ++++++----
+ crates/nu-cli/tests/completions/mod.rs     | 18 ++++--------------
+ 2 files changed, 10 insertions(+), 18 deletions(-)
+
+diff --git a/crates/nu-cli/src/completions/completer.rs b/crates/nu-cli/src/completions/completer.rs
+index a77e367d07b9a..be81dcd43bf74 100644
+--- a/crates/nu-cli/src/completions/completer.rs
++++ b/crates/nu-cli/src/completions/completer.rs
+@@ -461,9 +461,10 @@ impl NuCompleter {
+                             let ctx = Context::new(working_set, span, b"", offset);
+                             let results = self.process_completion(&mut completion, &ctx);
+ 
++                            // Prioritize external results over (sub)commands
++                            suggestions.splice(0..0, results);
++
+                             if !completion.need_fallback {
+-                                // Prioritize external results over (sub)commands
+-                                suggestions.splice(0..0, results);
+                                 return suggestions;
+                             }
+                         }
+@@ -558,9 +559,10 @@ impl NuCompleter {
+                             let ctx = Context::new(working_set, span, b"", offset);
+                             let results = self.process_completion(&mut completion, &ctx);
+ 
++                            // Prioritize external results over (sub)commands
++                            suggestions.splice(0..0, results);
++
+                             if !completion.need_fallback {
+-                                // Prioritize external results over (sub)commands
+-                                suggestions.splice(0..0, results);
+                                 return suggestions;
+                             }
+                         }
+diff --git a/crates/nu-cli/tests/completions/mod.rs b/crates/nu-cli/tests/completions/mod.rs
+index bbda5ea1e27cf..8ed8e39be617d 100644
+--- a/crates/nu-cli/tests/completions/mod.rs
++++ b/crates/nu-cli/tests/completions/mod.rs
+@@ -784,13 +784,8 @@ fn command_wide_completion_external() {
+         gh alias one two"#;
+ 
+     let suggestions = completer.complete(sample, sample.len());
+-    let got = suggestions
+-        .iter()
+-        .map(|s| s.value.as_str())
+-        .collect::<Vec<_>>();
+-    let expacted = vec!["gh", "alias", "one", "two"];
+-
+-    assert_eq!(got, expacted);
++    let expected = vec!["gh", "alias", "one", "two"];
++    match_suggestions(&expected, &suggestions);
+ }
+ 
+ #[test]
+@@ -808,13 +803,8 @@ fn command_wide_completion_custom() {
+         foo bar baz"#;
+ 
+     let suggestions = completer.complete(sample, sample.len());
+-    let got = suggestions
+-        .iter()
+-        .map(|s| s.value.as_str())
+-        .collect::<Vec<_>>();
+-    let expacted = vec!["foo", "bar", "baz", "some", "more"];
+-
+-    assert_eq!(got, expacted);
++    let expected = vec!["foo", "bar", "baz", "some", "more"];
++    match_suggestions(&expected, &suggestions);
+ }
+ 
+ #[test]
+
+From 1a85b64040b5a8783af7ff688a6a98ad95a18b17 Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Thu, 2 Oct 2025 23:40:48 +0300
+Subject: [PATCH 12/16] test: parameter completions should override command
+ wide completions
+
+---
+ crates/nu-cli/tests/completions/mod.rs | 27 ++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)
+
+diff --git a/crates/nu-cli/tests/completions/mod.rs b/crates/nu-cli/tests/completions/mod.rs
+index 8ed8e39be617d..cec9276057f0d 100644
+--- a/crates/nu-cli/tests/completions/mod.rs
++++ b/crates/nu-cli/tests/completions/mod.rs
+@@ -807,6 +807,33 @@ fn command_wide_completion_custom() {
+     match_suggestions(&expected, &suggestions);
+ }
+ 
++#[test]
++fn parameter_completion_overrides_command_wide_completion() {
++    let mut completer = custom_completer();
++
++    let sample = /* lang=nu */ r#"
++        def "nu-complete cmd" [spans: list] {
++            [command wide completion]
++        }
++
++        def "nu-complete cmd bar" [] {
++            [bar specific]
++        }
++
++        @complete "nu-complete cmd"
++        def --wrapped "cmd" [
++            foo: string,
++            bar: string@"nu-complete cmd bar",
++            ...rest
++        ] {}
++
++        cmd one "#;
++
++    let suggestions = completer.complete(sample, sample.len());
++    let expected = vec!["bar", "specific"];
++    match_suggestions(&expected, &suggestions);
++}
++
+ #[test]
+ fn file_completions() {
+     // Create a new engine
+
+From 640aa3ca25c0ff1f18e09323f59749dcc5d9d5c3 Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Fri, 3 Oct 2025 01:01:19 +0300
+Subject: [PATCH 13/16] fix: completing flags should work, add test
+
+---
+ crates/nu-cli/src/completions/completer.rs | 24 ++++++++++++++++++
+ crates/nu-cli/tests/completions/mod.rs     | 29 ++++++++++++++++++++++
+ 2 files changed, 53 insertions(+)
+
+diff --git a/crates/nu-cli/src/completions/completer.rs b/crates/nu-cli/src/completions/completer.rs
+index be81dcd43bf74..96929f54a3064 100644
+--- a/crates/nu-cli/src/completions/completer.rs
++++ b/crates/nu-cli/src/completions/completer.rs
+@@ -434,6 +434,30 @@ impl NuCompleter {
+                             }
+                         }
+                     } else if let Some(command_wide_completer) = signature.complete {
++                        let (new_span, prefix) =
++                            strip_placeholder_if_any(working_set, &span, strip);
++                        let ctx = Context::new(working_set, new_span, prefix, offset);
++                        let flag_completion_helper = || {
++                            let mut flag_completions = FlagCompletion {
++                                decl_id: call.decl_id,
++                            };
++                            self.process_completion(&mut flag_completions, &ctx)
++                        };
++
++                        match arg {
++                            // flags
++                            Argument::Named(_) | Argument::Unknown(_)
++                                if prefix.starts_with(b"-") =>
++                            {
++                                return flag_completion_helper();
++                            }
++                            // only when `strip` == false
++                            Argument::Positional(_) if prefix == b"-" => {
++                                return flag_completion_helper();
++                            }
++                            _ => (),
++                        };
++
+                         let completion = match command_wide_completer {
+                             Some(decl_id) => CommandWideCompletion::command(
+                                 working_set,
+diff --git a/crates/nu-cli/tests/completions/mod.rs b/crates/nu-cli/tests/completions/mod.rs
+index cec9276057f0d..733d212b1dbce 100644
+--- a/crates/nu-cli/tests/completions/mod.rs
++++ b/crates/nu-cli/tests/completions/mod.rs
+@@ -834,6 +834,35 @@ fn parameter_completion_overrides_command_wide_completion() {
+     match_suggestions(&expected, &suggestions);
+ }
+ 
++#[test]
++fn command_wide_completion_flag_completion() {
++    let mut completer = custom_completer();
++
++    let sample = /* lang=nu */ r#"
++        def "nu-complete cmd" [spans: list] {
++            [command wide completion]
++        }
++
++        def "nu-complete cmd bar" [] {
++            [bar specific]
++        }
++
++        @complete "nu-complete cmd"
++        def "cmd" [
++            --switch(-s)
++            --flag(-f): string
++            foo: string,
++            bar: string@"nu-complete cmd bar",
++            ...rest
++        ] {}
++
++        cmd -"#;
++
++    let suggestions = completer.complete(sample, sample.len());
++    let expected = vec!["--flag", "--help", "--switch", "-f", "-h", "-s"];
++    match_suggestions(&expected, &suggestions);
++}
++
+ #[test]
+ fn file_completions() {
+     // Create a new engine
+
+From 2f3d4e82e2641a14a895f824b31c4d40be970487 Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Fri, 3 Oct 2025 08:09:59 +0300
+Subject: [PATCH 14/16] flag completions include results from command wide
+ completer
+
+---
+ crates/nu-cli/src/completions/completer.rs | 46 ++++++++++++----------
+ crates/nu-cli/tests/completions/mod.rs     |  8 ++--
+ 2 files changed, 31 insertions(+), 23 deletions(-)
+
+diff --git a/crates/nu-cli/src/completions/completer.rs b/crates/nu-cli/src/completions/completer.rs
+index 96929f54a3064..131c8683ad814 100644
+--- a/crates/nu-cli/src/completions/completer.rs
++++ b/crates/nu-cli/src/completions/completer.rs
+@@ -434,28 +434,30 @@ impl NuCompleter {
+                             }
+                         }
+                     } else if let Some(command_wide_completer) = signature.complete {
+-                        let (new_span, prefix) =
+-                            strip_placeholder_if_any(working_set, &span, strip);
+-                        let ctx = Context::new(working_set, new_span, prefix, offset);
+-                        let flag_completion_helper = || {
+-                            let mut flag_completions = FlagCompletion {
+-                                decl_id: call.decl_id,
++                        let flag_completions = {
++                            let (new_span, prefix) =
++                                strip_placeholder_if_any(working_set, &span, strip);
++                            let ctx = Context::new(working_set, new_span, prefix, offset);
++                            let flag_completion_helper = || {
++                                let mut flag_completions = FlagCompletion {
++                                    decl_id: call.decl_id,
++                                };
++                                self.process_completion(&mut flag_completions, &ctx)
+                             };
+-                            self.process_completion(&mut flag_completions, &ctx)
+-                        };
+ 
+-                        match arg {
+-                            // flags
+-                            Argument::Named(_) | Argument::Unknown(_)
+-                                if prefix.starts_with(b"-") =>
+-                            {
+-                                return flag_completion_helper();
+-                            }
+-                            // only when `strip` == false
+-                            Argument::Positional(_) if prefix == b"-" => {
+-                                return flag_completion_helper();
++                            match arg {
++                                // flags
++                                Argument::Named(_) | Argument::Unknown(_)
++                                    if prefix.starts_with(b"-") =>
++                                {
++                                    flag_completion_helper()
++                                }
++                                // only when `strip` == false
++                                Argument::Positional(_) if prefix == b"-" => {
++                                    flag_completion_helper()
++                                }
++                                _ => vec![],
+                             }
+-                            _ => (),
+                         };
+ 
+                         let completion = match command_wide_completer {
+@@ -485,8 +487,12 @@ impl NuCompleter {
+                             let ctx = Context::new(working_set, span, b"", offset);
+                             let results = self.process_completion(&mut completion, &ctx);
+ 
++                            // Prioritize flag completions above everything else
++                            let flags_length = flag_completions.len();
++                            suggestions.splice(0..0, flag_completions);
++
+                             // Prioritize external results over (sub)commands
+-                            suggestions.splice(0..0, results);
++                            suggestions.splice(flags_length..flags_length, results);
+ 
+                             if !completion.need_fallback {
+                                 return suggestions;
+diff --git a/crates/nu-cli/tests/completions/mod.rs b/crates/nu-cli/tests/completions/mod.rs
+index 733d212b1dbce..b4ba8e70d60d2 100644
+--- a/crates/nu-cli/tests/completions/mod.rs
++++ b/crates/nu-cli/tests/completions/mod.rs
+@@ -840,7 +840,9 @@ fn command_wide_completion_flag_completion() {
+ 
+     let sample = /* lang=nu */ r#"
+         def "nu-complete cmd" [spans: list] {
+-            [command wide completion]
++            let last = $spans | last
++            [command wide --with --external]
++            | where $it starts-with $last
+         }
+ 
+         def "nu-complete cmd bar" [] {
+@@ -848,7 +850,7 @@ fn command_wide_completion_flag_completion() {
+         }
+ 
+         @complete "nu-complete cmd"
+-        def "cmd" [
++        def --wrapped "cmd" [
+             --switch(-s)
+             --flag(-f): string
+             foo: string,
+@@ -859,7 +861,7 @@ fn command_wide_completion_flag_completion() {
+         cmd -"#;
+ 
+     let suggestions = completer.complete(sample, sample.len());
+-    let expected = vec!["--flag", "--help", "--switch", "-f", "-h", "-s"];
++    let expected = vec!["--flag", "--switch", "-f", "-s", "--with", "--external"];
+     match_suggestions(&expected, &suggestions);
+ }
+ 
+
+From 96b9ae201407485016b0e78742649bb4d727653d Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Fri, 3 Oct 2025 08:09:59 +0300
+Subject: [PATCH 15/16] fix panic. the optimization here wasnt that big anyway
+
+---
+ crates/nu-cli/src/completions/custom_completions.rs | 12 +++---------
+ 1 file changed, 3 insertions(+), 9 deletions(-)
+
+diff --git a/crates/nu-cli/src/completions/custom_completions.rs b/crates/nu-cli/src/completions/custom_completions.rs
+index 0c6e57220940e..56c9558891aa4 100644
+--- a/crates/nu-cli/src/completions/custom_completions.rs
++++ b/crates/nu-cli/src/completions/custom_completions.rs
+@@ -268,17 +268,11 @@ impl<'a> Completer for CommandWideCompletion<'a> {
+                 ),
+             );
+         }
+-        let mut new_engine_state;
+-        let engine_state = if self.block_id.get() < working_set.permanent_state.num_decls() {
+-            working_set.permanent_state
+-        } else {
+-            new_engine_state = working_set.permanent_state.clone();
+-            let _ = new_engine_state.merge_delta(working_set.delta.clone());
+-            &new_engine_state
+-        };
++        let mut engine_state = working_set.permanent_state.clone();
++        let _ = engine_state.merge_delta(working_set.delta.clone());
+ 
+         let result = nu_engine::eval_block::<WithoutDebug>(
+-            engine_state,
++            &engine_state,
+             &mut callee_stack,
+             block,
+             PipelineData::empty(),
+
+From e25aaf5444b3510c8e1388af0455ede560160e77 Mon Sep 17 00:00:00 2001
+From: Bahex <17417311+Bahex@users.noreply.github.com>
+Date: Mon, 6 Oct 2025 10:40:54 +0300
+Subject: [PATCH 16/16] Option<Option<DeclId>> ==> Option<CommandWideCompleter>
+
+---
+ crates/nu-cli/src/completions/completer.rs | 18 ++++++++++--------
+ crates/nu-engine/src/scope.rs              |  6 +++---
+ crates/nu-parser/src/parse_keywords.rs     |  9 +++++----
+ crates/nu-protocol/src/signature.rs        |  9 +++++++--
+ 4 files changed, 25 insertions(+), 17 deletions(-)
+
+diff --git a/crates/nu-cli/src/completions/completer.rs b/crates/nu-cli/src/completions/completer.rs
+index 131c8683ad814..95841cb8d32d3 100644
+--- a/crates/nu-cli/src/completions/completer.rs
++++ b/crates/nu-cli/src/completions/completer.rs
+@@ -7,7 +7,7 @@ use crate::completions::{
+ use nu_color_config::{color_record_to_nustyle, lookup_ansi_color_style};
+ use nu_parser::{parse, parse_module_file_or_dir};
+ use nu_protocol::{
+-    Completion, Span, Type, Value,
++    CommandWideCompleter, Completion, Span, Type, Value,
+     ast::{Argument, Block, Expr, Expression, FindMapResult, ListItem, Traverse},
+     engine::{EngineState, Stack, StateWorkingSet},
+ };
+@@ -461,13 +461,15 @@ impl NuCompleter {
+                         };
+ 
+                         let completion = match command_wide_completer {
+-                            Some(decl_id) => CommandWideCompletion::command(
+-                                working_set,
+-                                decl_id,
+-                                element_expression,
+-                                strip,
+-                            ),
+-                            None => self
++                            CommandWideCompleter::Command(decl_id) => {
++                                CommandWideCompletion::command(
++                                    working_set,
++                                    decl_id,
++                                    element_expression,
++                                    strip,
++                                )
++                            }
++                            CommandWideCompleter::External => self
+                                 .engine_state
+                                 .get_config()
+                                 .completions
+diff --git a/crates/nu-engine/src/scope.rs b/crates/nu-engine/src/scope.rs
+index 61cf322851c7f..1aad776d7ec64 100644
+--- a/crates/nu-engine/src/scope.rs
++++ b/crates/nu-engine/src/scope.rs
+@@ -1,5 +1,5 @@
+ use nu_protocol::{
+-    DeclId, ModuleId, Signature, Span, Type, Value, VarId,
++    CommandWideCompleter, DeclId, ModuleId, Signature, Span, Type, Value, VarId,
+     ast::Expr,
+     engine::{Command, EngineState, Stack, Visibility},
+     record,
+@@ -135,8 +135,8 @@ impl<'e, 's> ScopeData<'e, 's> {
+                     "extra_description" => Value::string(decl.extra_description(), span),
+                     "search_terms" => Value::string(decl.search_terms().join(", "), span),
+                     "complete" => match signature.complete {
+-                        Some(Some(decl_id)) => Value::int(decl_id.get() as i64, span),
+-                        Some(None) => Value::string("external", span),
++                        Some(CommandWideCompleter::Command(decl_id)) => Value::int(decl_id.get() as i64, span),
++                        Some(CommandWideCompleter::External) => Value::string("external", span),
+                         None => Value::nothing(span),
+                     },
+                     "decl_id" => Value::int(decl_id.get() as i64, span),
+diff --git a/crates/nu-parser/src/parse_keywords.rs b/crates/nu-parser/src/parse_keywords.rs
+index b1d6de06d478f..90dc3fefc4765 100644
+--- a/crates/nu-parser/src/parse_keywords.rs
++++ b/crates/nu-parser/src/parse_keywords.rs
+@@ -10,8 +10,9 @@ use crate::{
+ use log::trace;
+ use nu_path::canonicalize_with;
+ use nu_protocol::{
+-    Alias, BlockId, CustomExample, DeclId, FromValue, Module, ModuleId, ParseError, PositionalArg,
+-    ResolvedImportPattern, ShellError, Signature, Span, Spanned, SyntaxShape, Type, Value, VarId,
++    Alias, BlockId, CommandWideCompleter, CustomExample, DeclId, FromValue, Module, ModuleId,
++    ParseError, PositionalArg, ResolvedImportPattern, ShellError, Signature, Span, Spanned,
++    SyntaxShape, Type, Value, VarId,
+     ast::{
+         Argument, AttributeBlock, Block, Call, Expr, Expression, ImportPattern, ImportPatternHead,
+         ImportPatternMember, Pipeline, PipelineElement,
+@@ -1018,7 +1019,7 @@ fn handle_special_attributes(
+                     if let Some(decl) = working_set.find_decl(item.as_bytes()) {
+                         // TODO: Enforce command signature? Not before settling on a unified
+                         // custom completion api
+-                        signature.complete = Some(Some(decl));
++                        signature.complete = Some(CommandWideCompleter::Command(decl));
+                     } else {
+                         working_set.error(ParseError::UnknownCommand(span));
+                     }
+@@ -1036,7 +1037,7 @@ fn handle_special_attributes(
+             },
+             "complete external" => match value {
+                 Value::Nothing { .. } => {
+-                    signature.complete = Some(None);
++                    signature.complete = Some(CommandWideCompleter::External);
+                 }
+                 _ => {
+                     let e = ShellError::GenericError {
+diff --git a/crates/nu-protocol/src/signature.rs b/crates/nu-protocol/src/signature.rs
+index 3b88ffe2903b6..19ff366e2e552 100644
+--- a/crates/nu-protocol/src/signature.rs
++++ b/crates/nu-protocol/src/signature.rs
+@@ -155,6 +155,12 @@ impl PositionalArg {
+     }
+ }
+ 
++#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
++pub enum CommandWideCompleter {
++    External,
++    Command(DeclId),
++}
++
+ #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+ pub enum Completion {
+     Command(DeclId),
+@@ -319,8 +325,7 @@ pub struct Signature {
+     pub is_filter: bool,
+     pub creates_scope: bool,
+     pub allows_unknown_args: bool,
+-    /// TODO: Use a proper type here
+-    pub complete: Option<Option<DeclId>>,
++    pub complete: Option<CommandWideCompleter>,
+     // Signature category used to classify commands stored in the list of declarations
+     pub category: Category,
+ }

@@ -1,0 +1,695 @@
+From dbc3395d0ea4f6ea9e6a591068317b3d4ef372eb Mon Sep 17 00:00:00 2001
+From: AR-26710 <Eden1031@qq.com>
+Date: Tue, 3 Feb 2026 12:00:46 +0800
+Subject: [PATCH 1/6] Protected names while supporting both username and
+ displayname
+
+---
+ .../run/halo/app/infra/SystemSetting.java     |  2 +-
+ .../core/endpoint/console/UserEndpoint.java   | 30 +++++++++++++++++++
+ .../user/service/impl/UserServiceImpl.java    | 20 +++++++++----
+ .../exception/RestrictedNameException.java    |  7 +++++
+ .../resources/config/i18n/messages.properties |  2 ++
+ .../config/i18n/messages_es.properties        |  2 ++
+ .../config/i18n/messages_zh.properties        |  2 ++
+ .../resources/extensions/system-setting.yaml  |  8 ++---
+ .../templates/gateway_fragments/signup.html   |  2 +-
+ .../gateway_fragments/signup.properties       |  2 +-
+ .../gateway_fragments/signup_en.properties    |  2 +-
+ .../gateway_fragments/signup_es.properties    |  2 +-
+ .../gateway_fragments/signup_zh_TW.properties |  2 +-
+ 13 files changed, 68 insertions(+), 15 deletions(-)
+
+diff --git a/api/src/main/java/run/halo/app/infra/SystemSetting.java b/api/src/main/java/run/halo/app/infra/SystemSetting.java
+index 9239adf3bf..53987f598c 100644
+--- a/api/src/main/java/run/halo/app/infra/SystemSetting.java
++++ b/api/src/main/java/run/halo/app/infra/SystemSetting.java
+@@ -134,7 +134,7 @@ public static class User {
+         @Deprecated(since = "2.22.0")
+         String ucAttachmentPolicy;
+ 
+-        String protectedUsernames;
++        String protectedNames;
+     }
+ 
+     @Data
+diff --git a/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java b/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
+index c763609a97..b1629009e5 100644
+--- a/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
++++ b/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
+@@ -28,6 +28,7 @@
+ import jakarta.validation.constraints.NotBlank;
+ import java.security.Principal;
+ import java.time.Duration;
++import java.util.Arrays;
+ import java.util.Collection;
+ import java.util.HashMap;
+ import java.util.HashSet;
+@@ -89,6 +90,7 @@
+ import run.halo.app.infra.SystemSetting.Attachment.UploadOptions;
+ import run.halo.app.infra.ValidationUtils;
+ import run.halo.app.infra.exception.RateLimitExceededException;
++import run.halo.app.infra.exception.RestrictedNameException;
+ import run.halo.app.infra.exception.UnsatisfiedAttributeValueException;
+ import run.halo.app.infra.utils.JsonUtils;
+ 
+@@ -517,6 +519,21 @@ private Mono<ServerResponse> updateProfile(ServerRequest request) {
+                 )
+                 .switchIfEmpty(
+                     Mono.error(() -> new ServerWebInputException("Username didn't match.")))
++                .flatMap(user -> {
++                    var newDisplayName = user.getSpec().getDisplayName();
++                    var oldDisplayName = currentUser.getSpec().getDisplayName();
++                    if (!Objects.equals(oldDisplayName, newDisplayName)) {
++                        return environmentFetcher.fetch(SystemSetting.User.GROUP, SystemSetting.User.class)
++                            .filter(setting -> isDisplayNameAllowed(setting, newDisplayName))
++                            .switchIfEmpty(Mono.error(() -> new RestrictedNameException(
++                                "The display name is restricted.",
++                                "problemDetail.user.displayName.restricted",
++                                new Object[] {newDisplayName}
++                            )))
++                            .thenReturn(user);
++                    }
++                    return Mono.just(user);
++                })
+                 .map(user -> {
+                     Map<String, String> oldAnnotations =
+                         MetadataUtil.nullSafeAnnotations(currentUser);
+@@ -814,4 +831,17 @@ <T> ListResult<T> convertFrom(ListResult<?> listResult, List<T> items) {
+         return new ListResult<>(listResult.getPage(), listResult.getSize(),
+             listResult.getTotal(), items);
+     }
++
++    private boolean isDisplayNameAllowed(SystemSetting.User setting, String displayName) {
++        String protectedUsernamesStr = setting.getProtectedNames();
++        if (protectedUsernamesStr == null || protectedUsernamesStr.trim().isEmpty()) {
++            return true;
++        }
++        Set<String> protectedLowerSet = Arrays.stream(protectedUsernamesStr.split(","))
++            .map(String::trim)
++            .filter(n -> !n.isEmpty())
++            .map(String::toLowerCase)
++            .collect(Collectors.toUnmodifiableSet());
++        return !protectedLowerSet.contains(displayName.toLowerCase());
++    }
+ }
+diff --git a/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java b/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
+index cf69c17432..fbe24edef0 100644
+--- a/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
++++ b/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
+@@ -266,6 +266,8 @@ public Mono<User> signUp(SignUpData signUpData) {
+             )))
+             .filter(setting -> isUsernameAllowed(setting, signUpData.getUsername()))
+             .switchIfEmpty(Mono.error(RestrictedNameException::new))
++            .filter(setting -> isDisplayNameAllowed(setting, signUpData.getDisplayName()))
++            .switchIfEmpty(Mono.error(RestrictedNameException::new))
+             .filter(setting -> StringUtils.hasText(setting.getDefaultRole()))
+             .switchIfEmpty(Mono.error(() -> new ServerWebInputException(
+                 "The default role is not configured by the administrator."
+@@ -408,16 +410,24 @@ void publishPasswordChangedEvent(String username) {
+         eventPublisher.publishEvent(new PasswordChangedEvent(this, username));
+     }
+ 
+-    private boolean isUsernameAllowed(SystemSetting.User setting, String username) {
+-        String protectedUsernamesStr = setting.getProtectedUsernames();
+-        if (protectedUsernamesStr == null || protectedUsernamesStr.trim().isEmpty()) {
+-            return true;
++    private Set<String> getProtectedNamesSet(SystemSetting.User setting) {
++        String protectedNamesStr = setting.getProtectedNames();
++        if (protectedNamesStr == null || protectedNamesStr.trim().isEmpty()) {
++            return Set.of();
+         }
+-        Set<String> protectedLowerSet = Arrays.stream(protectedUsernamesStr.split(","))
++        return Arrays.stream(protectedNamesStr.split(","))
+             .map(String::trim)
+             .filter(n -> !n.isEmpty())
+             .map(String::toLowerCase)
+             .collect(Collectors.toUnmodifiableSet());
++    }
++    private boolean isUsernameAllowed(SystemSetting.User setting, String username) {
++        Set<String> protectedLowerSet = getProtectedNamesSet(setting);
+         return !protectedLowerSet.contains(username.toLowerCase());
+     }
++
++    private boolean isDisplayNameAllowed(SystemSetting.User setting, String displayName) {
++        Set<String> protectedLowerSet = getProtectedNamesSet(setting);
++        return !protectedLowerSet.contains(displayName.toLowerCase());
++    }
+ }
+diff --git a/application/src/main/java/run/halo/app/infra/exception/RestrictedNameException.java b/application/src/main/java/run/halo/app/infra/exception/RestrictedNameException.java
+index a7a61d57db..05bd5c1064 100644
+--- a/application/src/main/java/run/halo/app/infra/exception/RestrictedNameException.java
++++ b/application/src/main/java/run/halo/app/infra/exception/RestrictedNameException.java
+@@ -1,5 +1,7 @@
+ package run.halo.app.infra.exception;
+ 
++import jakarta.validation.constraints.Null;
++import org.springframework.lang.Nullable;
+ import org.springframework.web.server.ServerWebInputException;
+ 
+ /**
+@@ -13,4 +15,9 @@ public class RestrictedNameException extends ServerWebInputException {
+     public RestrictedNameException() {
+         super("The name is restricted");
+     }
++
++    public RestrictedNameException(String reason, @Nullable String messageDetailCode,
++        @Null Object[] messageDetailArguments) {
++        super(reason, null, null, messageDetailCode, messageDetailArguments);
++    }
+ }
+diff --git a/application/src/main/resources/config/i18n/messages.properties b/application/src/main/resources/config/i18n/messages.properties
+index c0b3dd4fc1..7b7a526cea 100644
+--- a/application/src/main/resources/config/i18n/messages.properties
++++ b/application/src/main/resources/config/i18n/messages.properties
+@@ -32,6 +32,7 @@ problemDetail.title.run.halo.app.infra.exception.PluginDependentsNotDisabledExce
+ problemDetail.title.run.halo.app.infra.exception.PluginDependenciesNotEnabledException=Dependencies Not Enabled
+ problemDetail.title.run.halo.app.infra.exception.OAuth2UserAlreadyBoundException=User Already Bound Error
+ problemDetail.title.run.halo.app.infra.exception.PluginRuntimeIncompatibleException=Plugin Runtime Incompatible
++problemDetail.title.run.halo.app.infra.exception.RestrictedNameException=Restricted Name
+ problemDetail.title.internalServerError=Internal Server Error
+ problemDetail.title.conflict=Conflict
+ 
+@@ -69,6 +70,7 @@ problemDetail.user.oldPassword.notMatch=The old password does not match.
+ problemDetail.user.password.notMatch=The password does not match.
+ problemDetail.user.signUpFailed.disallowed=System does not allow new users to register.
+ problemDetail.user.duplicateName=The username {0} already exists, please rename it and retry.
++problemDetail.user.displayName.restricted=The display name {0} is a reserved name, please change it and retry.
+ problemDetail.comment.turnedOff=The comment function has been turned off.
+ problemDetail.comment.systemUsersOnly=Allow only system users to comment
+ problemDetail.theme.upgrade.missingManifest=Missing theme manifest file "theme.yaml" or "theme.yml".
+diff --git a/application/src/main/resources/config/i18n/messages_es.properties b/application/src/main/resources/config/i18n/messages_es.properties
+index 846dcce74b..fb551d1fa8 100644
+--- a/application/src/main/resources/config/i18n/messages_es.properties
++++ b/application/src/main/resources/config/i18n/messages_es.properties
+@@ -32,6 +32,7 @@ problemDetail.title.run.halo.app.infra.exception.PluginDependentsNotDisabledExce
+ problemDetail.title.run.halo.app.infra.exception.PluginDependenciesNotEnabledException=Dependencias no activadas
+ problemDetail.title.run.halo.app.infra.exception.OAuth2UserAlreadyBoundException=Error: Usuario ya vinculado
+ problemDetail.title.run.halo.app.infra.exception.PluginRuntimeIncompatibleException=Entorno de ejecución del complemento incompatible
++problemDetail.title.run.halo.app.infra.exception.RestrictedNameException=Nombre restringido
+ problemDetail.title.internalServerError=Error interno del servidor
+ problemDetail.title.conflict=Conflicto
+ 
+@@ -69,6 +70,7 @@ problemDetail.user.oldPassword.notMatch=La contraseña antigua no coincide.
+ problemDetail.user.password.notMatch=La contraseña no coincide.
+ problemDetail.user.signUpFailed.disallowed=El sistema no permite que nuevos usuarios se registren.
+ problemDetail.user.duplicateName=El nombre de usuario {0} ya existe, por favor cámbiale el nombre e inténtalo de nuevo.
++problemDetail.user.displayName.restricted=El nombre para mostrar {0} es un nombre reservado, por favor cámbialo e inténtalo de nuevo.
+ problemDetail.comment.turnedOff=La función de comentarios ha sido desactivada.
+ problemDetail.comment.systemUsersOnly=Solo se permite comentar a los usuarios del sistema.
+ problemDetail.theme.upgrade.missingManifest=Falta el archivo de manifiesto del tema "theme.yaml" o "theme.yml".
+diff --git a/application/src/main/resources/config/i18n/messages_zh.properties b/application/src/main/resources/config/i18n/messages_zh.properties
+index 0d7ffddc68..6e633ccd42 100644
+--- a/application/src/main/resources/config/i18n/messages_zh.properties
++++ b/application/src/main/resources/config/i18n/messages_zh.properties
+@@ -20,6 +20,7 @@ problemDetail.title.run.halo.app.infra.exception.PluginDependentsNotDisabledExce
+ problemDetail.title.run.halo.app.infra.exception.PluginDependenciesNotEnabledException=依赖未启用
+ problemDetail.title.run.halo.app.infra.exception.OAuth2UserAlreadyBoundException=用户已绑定错误
+ problemDetail.title.run.halo.app.infra.exception.PluginRuntimeIncompatibleException=插件运行时不兼容
++problemDetail.title.run.halo.app.infra.exception.RestrictedNameException=名称受限
+ 
+ problemDetail.title.internalServerError=服务器内部错误
+ problemDetail.title.conflict=冲突
+@@ -47,6 +48,7 @@ problemDetail.user.oldPassword.notMatch=旧密码不匹配。
+ problemDetail.user.password.notMatch=密码不匹配。
+ problemDetail.user.signUpFailed.disallowed=系统不允许注册新用户。
+ problemDetail.user.duplicateName=用户名 {0} 已存在，请更换用户名后重试。
++problemDetail.user.displayName.restricted=显示名称 {0} 为保留名称，请更换后重试。
+ problemDetail.plugin.version.unsatisfied.requires=插件要求一个最小的系统版本为 {0}, 但当前版本为 {1}。
+ problemDetail.plugin.missingManifest=缺少 plugin.yaml 配置文件或配置文件不符合规范。
+ problemDetail.theme.version.unsatisfied.requires=主题要求一个最小的系统版本为 {0}, 但当前版本为 {1}。
+diff --git a/application/src/main/resources/extensions/system-setting.yaml b/application/src/main/resources/extensions/system-setting.yaml
+index 57e3b2827c..2e297e4d6f 100644
+--- a/application/src/main/resources/extensions/system-setting.yaml
++++ b/application/src/main/resources/extensions/system-setting.yaml
+@@ -135,11 +135,11 @@ spec:
+           help: "需要确保已经正确配置邮件通知器"
+           value: false
+         - $formkit: textarea
+-          name: protectedUsernames
+-          label: "保留用户名"
++          name: protectedNames
++          label: "保留用户名与名称"
+           if: "$get(allowRegistration).value === true"
+-          help: 保留用户名，限制用户注册时使用，多个用户名请用英文逗号,分隔，留空则不限制
+-          value: "admin,administrator,root,system,superuser,guest,test,demo,user,backup,ftp,www,manager,support,service,api"
++          help: 保留用户名与名称，限制用户注册或编辑资料时使用，多个请用英文逗号,分隔，留空则不限制
++          value: "admin,administrator,root,system,superuser,guest,test,demo,user,backup,ftp,www,manager,support,service,api,超级管理员,管理员"
+         - $formkit: roleSelect
+           name: defaultRole
+           label: "默认角色"
+diff --git a/application/src/main/resources/templates/gateway_fragments/signup.html b/application/src/main/resources/templates/gateway_fragments/signup.html
+index db0ee5c984..f7514aed5f 100644
+--- a/application/src/main/resources/templates/gateway_fragments/signup.html
++++ b/application/src/main/resources/templates/gateway_fragments/signup.html
+@@ -24,7 +24,7 @@
+     </div>
+     <div class="alert alert-error" role="alert" th:if="${error == 'restricted-username'}">
+         <strong>
+-            <span th:text="#{form.error.protectedUsernames}"></span>
++            <span th:text="#{form.error.protectedNames}"></span>
+         </strong>
+     </div>
+     <div class="form-item-group">
+diff --git a/application/src/main/resources/templates/gateway_fragments/signup.properties b/application/src/main/resources/templates/gateway_fragments/signup.properties
+index 1080f313a0..023b415aa4 100644
+--- a/application/src/main/resources/templates/gateway_fragments/signup.properties
++++ b/application/src/main/resources/templates/gateway_fragments/signup.properties
+@@ -10,4 +10,4 @@ form.submit=注册
+ form.error.invalidEmailCode=无效的邮箱验证码
+ form.error.duplicateUsername=用户名已经被注册
+ form.error.rateLimitExceeded=请求过于频繁，请稍后再试
+-form.error.protectedUsernames=用户名禁止被注册
+\ No newline at end of file
++form.error.protectedNames=用户名或名称被禁止注册
+\ No newline at end of file
+diff --git a/application/src/main/resources/templates/gateway_fragments/signup_en.properties b/application/src/main/resources/templates/gateway_fragments/signup_en.properties
+index b5b7d6e362..17a46d4338 100644
+--- a/application/src/main/resources/templates/gateway_fragments/signup_en.properties
++++ b/application/src/main/resources/templates/gateway_fragments/signup_en.properties
+@@ -10,4 +10,4 @@ form.submit=Sign Up
+ form.error.invalidEmailCode=Invalid Email Verification Code
+ form.error.duplicateUsername=Username is already taken
+ form.error.rateLimitExceeded=Too many requests, please try again later
+-form.error.protectedUsernames=The username is not allowed to be registered
+\ No newline at end of file
++form.error.protectedNames=The username or display name is not allowed to be registered
+diff --git a/application/src/main/resources/templates/gateway_fragments/signup_es.properties b/application/src/main/resources/templates/gateway_fragments/signup_es.properties
+index 8cb1da4146..5800592132 100644
+--- a/application/src/main/resources/templates/gateway_fragments/signup_es.properties
++++ b/application/src/main/resources/templates/gateway_fragments/signup_es.properties
+@@ -10,4 +10,4 @@ form.submit=Registrarse
+ form.error.invalidEmailCode=Código de verificación del correo inválido
+ form.error.duplicateUsername=El nombre de usuario ya está registrado
+ form.error.rateLimitExceeded=Demasiadas solicitudes, por favor intente nuevamente más tarde
+-form.error.protectedUsernames=Este nombre de usuario no está permitido
+\ No newline at end of file
++form.error.protectedNames=Este nombre de usuario o nombre no están permitidos
+diff --git a/application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties b/application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties
+index 37fb570367..9edb7850e1 100644
+--- a/application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties
++++ b/application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties
+@@ -10,4 +10,4 @@ form.submit=註冊
+ form.error.invalidEmailCode=無效的郵箱驗證碼
+ form.error.duplicateUsername=使用者名稱已經被註冊
+ form.error.rateLimitExceeded=請求過於頻繁，請稍後再試
+-form.error.protectedUsernames=使用者名稱禁止被註冊
+\ No newline at end of file
++form.error.protectedNames=使用者名稱或名稱被禁止註冊
+
+From bc33e1a321b379fc0e5f4078adfc12dbde14ac8a Mon Sep 17 00:00:00 2001
+From: AR-26710 <Eden1031@qq.com>
+Date: Wed, 4 Feb 2026 03:41:22 +0800
+Subject: [PATCH 2/6] Make revisions based on the review
+
+- https://github.com/halo-dev/halo/pull/8310#pullrequestreview-3744469803
+---
+ .../run/halo/app/infra/SystemSetting.java     |  2 +-
+ .../core/endpoint/console/UserEndpoint.java   | 29 +++++++++++--------
+ .../user/service/impl/UserServiceImpl.java    | 24 ++++++++++-----
+ .../resources/extensions/system-setting.yaml  |  2 +-
+ .../templates/gateway_fragments/signup.html   |  2 +-
+ .../gateway_fragments/signup.properties       |  2 +-
+ .../gateway_fragments/signup_en.properties    |  2 +-
+ .../gateway_fragments/signup_es.properties    |  2 +-
+ .../gateway_fragments/signup_zh_TW.properties |  2 +-
+ 9 files changed, 40 insertions(+), 27 deletions(-)
+
+diff --git a/api/src/main/java/run/halo/app/infra/SystemSetting.java b/api/src/main/java/run/halo/app/infra/SystemSetting.java
+index 53987f598c..9239adf3bf 100644
+--- a/api/src/main/java/run/halo/app/infra/SystemSetting.java
++++ b/api/src/main/java/run/halo/app/infra/SystemSetting.java
+@@ -134,7 +134,7 @@ public static class User {
+         @Deprecated(since = "2.22.0")
+         String ucAttachmentPolicy;
+ 
+-        String protectedNames;
++        String protectedUsernames;
+     }
+ 
+     @Data
+diff --git a/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java b/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
+index b1629009e5..fb5d980ca2 100644
+--- a/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
++++ b/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
+@@ -522,17 +522,22 @@ private Mono<ServerResponse> updateProfile(ServerRequest request) {
+                 .flatMap(user -> {
+                     var newDisplayName = user.getSpec().getDisplayName();
+                     var oldDisplayName = currentUser.getSpec().getDisplayName();
+-                    if (!Objects.equals(oldDisplayName, newDisplayName)) {
+-                        return environmentFetcher.fetch(SystemSetting.User.GROUP, SystemSetting.User.class)
+-                            .filter(setting -> isDisplayNameAllowed(setting, newDisplayName))
+-                            .switchIfEmpty(Mono.error(() -> new RestrictedNameException(
+-                                "The display name is restricted.",
+-                                "problemDetail.user.displayName.restricted",
+-                                new Object[] {newDisplayName}
+-                            )))
+-                            .thenReturn(user);
+-                    }
+-                    return Mono.just(user);
++                    return Mono.just(user)
++                        .filterWhen(u -> {
++
++                            if (Objects.equals(oldDisplayName, newDisplayName)) {
++                                return Mono.just(true);
++                            }
++
++                            return environmentFetcher.fetch(SystemSetting.User.GROUP, SystemSetting.User.class)
++                                .map(setting -> isDisplayNameAllowed(setting, newDisplayName))
++                                .defaultIfEmpty(false);
++                        })
++                        .switchIfEmpty(Mono.defer(() -> Mono.error(new RestrictedNameException(
++                            "The display name is restricted.",
++                            "problemDetail.user.displayName.restricted",
++                            new Object[] {newDisplayName}
++                        ))));
+                 })
+                 .map(user -> {
+                     Map<String, String> oldAnnotations =
+@@ -833,7 +838,7 @@ <T> ListResult<T> convertFrom(ListResult<?> listResult, List<T> items) {
+     }
+ 
+     private boolean isDisplayNameAllowed(SystemSetting.User setting, String displayName) {
+-        String protectedUsernamesStr = setting.getProtectedNames();
++        String protectedUsernamesStr = setting.getProtectedUsernames();
+         if (protectedUsernamesStr == null || protectedUsernamesStr.trim().isEmpty()) {
+             return true;
+         }
+diff --git a/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java b/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
+index fbe24edef0..811f0a338c 100644
+--- a/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
++++ b/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
+@@ -265,9 +265,17 @@ public Mono<User> signUp(SignUpData signUpData) {
+                 "The registration is not allowed by the administrator."
+             )))
+             .filter(setting -> isUsernameAllowed(setting, signUpData.getUsername()))
+-            .switchIfEmpty(Mono.error(RestrictedNameException::new))
++            .switchIfEmpty(Mono.error(() -> new RestrictedNameException(
++                "The username is restricted.",
++                "problemDetail.user.username.restricted",
++                new Object[] {signUpData.getUsername()}
++            )))
+             .filter(setting -> isDisplayNameAllowed(setting, signUpData.getDisplayName()))
+-            .switchIfEmpty(Mono.error(RestrictedNameException::new))
++            .switchIfEmpty(Mono.error(() -> new RestrictedNameException(
++                "The display name is restricted.",
++                "problemDetail.user.displayName.restricted",
++                new Object[] {signUpData.getDisplayName()}
++            )))
+             .filter(setting -> StringUtils.hasText(setting.getDefaultRole()))
+             .switchIfEmpty(Mono.error(() -> new ServerWebInputException(
+                 "The default role is not configured by the administrator."
+@@ -410,24 +418,24 @@ void publishPasswordChangedEvent(String username) {
+         eventPublisher.publishEvent(new PasswordChangedEvent(this, username));
+     }
+ 
+-    private Set<String> getProtectedNamesSet(SystemSetting.User setting) {
+-        String protectedNamesStr = setting.getProtectedNames();
+-        if (protectedNamesStr == null || protectedNamesStr.trim().isEmpty()) {
++    private Set<String> getProtectedUsernamesSet(SystemSetting.User setting) {
++        String protectedUsernamesStr = setting.getProtectedUsernames();
++        if (protectedUsernamesStr == null || protectedUsernamesStr.trim().isEmpty()) {
+             return Set.of();
+         }
+-        return Arrays.stream(protectedNamesStr.split(","))
++        return Arrays.stream(protectedUsernamesStr.split(","))
+             .map(String::trim)
+             .filter(n -> !n.isEmpty())
+             .map(String::toLowerCase)
+             .collect(Collectors.toUnmodifiableSet());
+     }
+     private boolean isUsernameAllowed(SystemSetting.User setting, String username) {
+-        Set<String> protectedLowerSet = getProtectedNamesSet(setting);
++        Set<String> protectedLowerSet = getProtectedUsernamesSet(setting);
+         return !protectedLowerSet.contains(username.toLowerCase());
+     }
+ 
+     private boolean isDisplayNameAllowed(SystemSetting.User setting, String displayName) {
+-        Set<String> protectedLowerSet = getProtectedNamesSet(setting);
++        Set<String> protectedLowerSet = getProtectedUsernamesSet(setting);
+         return !protectedLowerSet.contains(displayName.toLowerCase());
+     }
+ }
+diff --git a/application/src/main/resources/extensions/system-setting.yaml b/application/src/main/resources/extensions/system-setting.yaml
+index 2e297e4d6f..37da4e8be3 100644
+--- a/application/src/main/resources/extensions/system-setting.yaml
++++ b/application/src/main/resources/extensions/system-setting.yaml
+@@ -135,7 +135,7 @@ spec:
+           help: "需要确保已经正确配置邮件通知器"
+           value: false
+         - $formkit: textarea
+-          name: protectedNames
++          name: protectedUsernames
+           label: "保留用户名与名称"
+           if: "$get(allowRegistration).value === true"
+           help: 保留用户名与名称，限制用户注册或编辑资料时使用，多个请用英文逗号,分隔，留空则不限制
+diff --git a/application/src/main/resources/templates/gateway_fragments/signup.html b/application/src/main/resources/templates/gateway_fragments/signup.html
+index f7514aed5f..db0ee5c984 100644
+--- a/application/src/main/resources/templates/gateway_fragments/signup.html
++++ b/application/src/main/resources/templates/gateway_fragments/signup.html
+@@ -24,7 +24,7 @@
+     </div>
+     <div class="alert alert-error" role="alert" th:if="${error == 'restricted-username'}">
+         <strong>
+-            <span th:text="#{form.error.protectedNames}"></span>
++            <span th:text="#{form.error.protectedUsernames}"></span>
+         </strong>
+     </div>
+     <div class="form-item-group">
+diff --git a/application/src/main/resources/templates/gateway_fragments/signup.properties b/application/src/main/resources/templates/gateway_fragments/signup.properties
+index 023b415aa4..a76806f884 100644
+--- a/application/src/main/resources/templates/gateway_fragments/signup.properties
++++ b/application/src/main/resources/templates/gateway_fragments/signup.properties
+@@ -10,4 +10,4 @@ form.submit=注册
+ form.error.invalidEmailCode=无效的邮箱验证码
+ form.error.duplicateUsername=用户名已经被注册
+ form.error.rateLimitExceeded=请求过于频繁，请稍后再试
+-form.error.protectedNames=用户名或名称被禁止注册
+\ No newline at end of file
++form.error.protectedUsernames=用户名或名称被禁止注册
+\ No newline at end of file
+diff --git a/application/src/main/resources/templates/gateway_fragments/signup_en.properties b/application/src/main/resources/templates/gateway_fragments/signup_en.properties
+index 17a46d4338..45b1220714 100644
+--- a/application/src/main/resources/templates/gateway_fragments/signup_en.properties
++++ b/application/src/main/resources/templates/gateway_fragments/signup_en.properties
+@@ -10,4 +10,4 @@ form.submit=Sign Up
+ form.error.invalidEmailCode=Invalid Email Verification Code
+ form.error.duplicateUsername=Username is already taken
+ form.error.rateLimitExceeded=Too many requests, please try again later
+-form.error.protectedNames=The username or display name is not allowed to be registered
++form.error.protectedUsernames=The username or display name is not allowed to be registered
+diff --git a/application/src/main/resources/templates/gateway_fragments/signup_es.properties b/application/src/main/resources/templates/gateway_fragments/signup_es.properties
+index 5800592132..d10629fd6b 100644
+--- a/application/src/main/resources/templates/gateway_fragments/signup_es.properties
++++ b/application/src/main/resources/templates/gateway_fragments/signup_es.properties
+@@ -10,4 +10,4 @@ form.submit=Registrarse
+ form.error.invalidEmailCode=Código de verificación del correo inválido
+ form.error.duplicateUsername=El nombre de usuario ya está registrado
+ form.error.rateLimitExceeded=Demasiadas solicitudes, por favor intente nuevamente más tarde
+-form.error.protectedNames=Este nombre de usuario o nombre no están permitidos
++form.error.protectedUsernames=Este nombre de usuario o nombre no están permitidos
+diff --git a/application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties b/application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties
+index 9edb7850e1..9cd56974ce 100644
+--- a/application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties
++++ b/application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties
+@@ -10,4 +10,4 @@ form.submit=註冊
+ form.error.invalidEmailCode=無效的郵箱驗證碼
+ form.error.duplicateUsername=使用者名稱已經被註冊
+ form.error.rateLimitExceeded=請求過於頻繁，請稍後再試
+-form.error.protectedNames=使用者名稱或名稱被禁止註冊
++form.error.protectedUsernames=使用者名稱或名稱被禁止註冊
+
+From d97b9c4e4abbfa73569ad097ae0002ef8cd17145 Mon Sep 17 00:00:00 2001
+From: AR-26710 <Eden1031@qq.com>
+Date: Wed, 4 Feb 2026 04:07:15 +0800
+Subject: [PATCH 3/6] Remove leading and trailing spaces before checking the
+ username and display name
+
+---
+ .../java/run/halo/app/core/endpoint/console/UserEndpoint.java | 2 +-
+ .../run/halo/app/core/user/service/impl/UserServiceImpl.java  | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java b/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
+index fb5d980ca2..fc95bd0a4b 100644
+--- a/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
++++ b/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
+@@ -847,6 +847,6 @@ private boolean isDisplayNameAllowed(SystemSetting.User setting, String displayN
+             .filter(n -> !n.isEmpty())
+             .map(String::toLowerCase)
+             .collect(Collectors.toUnmodifiableSet());
+-        return !protectedLowerSet.contains(displayName.toLowerCase());
++        return !protectedLowerSet.contains(displayName.trim().toLowerCase());
+     }
+ }
+diff --git a/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java b/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
+index 811f0a338c..9260b4f0df 100644
+--- a/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
++++ b/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
+@@ -431,11 +431,11 @@ private Set<String> getProtectedUsernamesSet(SystemSetting.User setting) {
+     }
+     private boolean isUsernameAllowed(SystemSetting.User setting, String username) {
+         Set<String> protectedLowerSet = getProtectedUsernamesSet(setting);
+-        return !protectedLowerSet.contains(username.toLowerCase());
++        return !protectedLowerSet.contains(username.trim().toLowerCase());
+     }
+ 
+     private boolean isDisplayNameAllowed(SystemSetting.User setting, String displayName) {
+         Set<String> protectedLowerSet = getProtectedUsernamesSet(setting);
+-        return !protectedLowerSet.contains(displayName.toLowerCase());
++        return !protectedLowerSet.contains(displayName.trim().toLowerCase());
+     }
+ }
+
+From 8fb5b1dcc895037d8004949716a9a58981f8e3f1 Mon Sep 17 00:00:00 2001
+From: AR-26710 <Eden1031@qq.com>
+Date: Wed, 4 Feb 2026 04:18:26 +0800
+Subject: [PATCH 4/6] Auto remove the leading and trailing spaces of input
+ fields in user-related forms
+
+---
+ .../templates/gateway_fragments/signup.html          | 12 ++++++++++++
+ .../system/users/components/UserCreationModal.vue    |  7 +++++++
+ .../system/users/components/UserEditingModal.vue     |  5 +++++
+ .../profile/components/ProfileEditingModal.vue       |  5 +++++
+ 4 files changed, 29 insertions(+)
+
+diff --git a/application/src/main/resources/templates/gateway_fragments/signup.html b/application/src/main/resources/templates/gateway_fragments/signup.html
+index db0ee5c984..933042ecd5 100644
+--- a/application/src/main/resources/templates/gateway_fragments/signup.html
++++ b/application/src/main/resources/templates/gateway_fragments/signup.html
+@@ -123,6 +123,18 @@
+     <script th:inline="javascript">
+         document.addEventListener("DOMContentLoaded", function () {
+             setupPasswordConfirmation("password", "confirmPassword");
++
++            const form = document.getElementById("signup-form");
++            form.addEventListener("submit", function () {
++                const usernameInput = document.getElementById("username");
++                const displayNameInput = document.getElementById("displayName");
++                if (usernameInput) {
++                    usernameInput.value = usernameInput.value.trim();
++                }
++                if (displayNameInput) {
++                    displayNameInput.value = displayNameInput.value.trim();
++                }
++            });
+         });
+     </script>
+ 
+diff --git a/ui/console-src/modules/system/users/components/UserCreationModal.vue b/ui/console-src/modules/system/users/components/UserCreationModal.vue
+index f427c77717..e79567dcd9 100644
+--- a/ui/console-src/modules/system/users/components/UserCreationModal.vue
++++ b/ui/console-src/modules/system/users/components/UserCreationModal.vue
+@@ -41,6 +41,13 @@ const handleCreateUser = async () => {
+   try {
+     isSubmitting.value = true;
+ 
++    if (formState.value.name) {
++      formState.value.name = formState.value.name.trim();
++    }
++    if (formState.value.displayName) {
++      formState.value.displayName = formState.value.displayName.trim();
++    }
++
+     await consoleApiClient.user.createUser({
+       createUserRequest: formState.value,
+     });
+diff --git a/ui/console-src/modules/system/users/components/UserEditingModal.vue b/ui/console-src/modules/system/users/components/UserEditingModal.vue
+index 1cdd2ac0d4..130d4b2f1e 100644
+--- a/ui/console-src/modules/system/users/components/UserEditingModal.vue
++++ b/ui/console-src/modules/system/users/components/UserEditingModal.vue
+@@ -47,6 +47,11 @@ const handleUpdateUser = async () => {
+   try {
+     isSubmitting.value = true;
+ 
++    if (formState.value.spec.displayName) {
++      formState.value.spec.displayName =
++        formState.value.spec.displayName.trim();
++    }
++
+     await coreApiClient.user.updateUser({
+       name: formState.value.metadata.name,
+       user: formState.value,
+diff --git a/ui/uc-src/modules/profile/components/ProfileEditingModal.vue b/ui/uc-src/modules/profile/components/ProfileEditingModal.vue
+index 5f0debf467..4762eff04e 100644
+--- a/ui/uc-src/modules/profile/components/ProfileEditingModal.vue
++++ b/ui/uc-src/modules/profile/components/ProfileEditingModal.vue
+@@ -45,6 +45,11 @@ const handleUpdateUser = async () => {
+   try {
+     isSubmitting.value = true;
+ 
++    if (formState.value.spec.displayName) {
++      formState.value.spec.displayName =
++        formState.value.spec.displayName.trim();
++    }
++
+     await consoleApiClient.user.updateCurrentUser({
+       user: formState.value,
+     });
+
+From ae201033cc9ce9711a127671191567f103ef8cb4 Mon Sep 17 00:00:00 2001
+From: AR-26710 <Eden1031@qq.com>
+Date: Thu, 5 Feb 2026 06:25:22 +0800
+Subject: [PATCH 5/6] Fix UserServiceImplTest test error issue
+
+- https://github.com/halo-dev/halo/actions/runs/21646314475/job/62497884783
+---
+ .../run/halo/app/core/user/service/impl/UserServiceImplTest.java | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/application/src/test/java/run/halo/app/core/user/service/impl/UserServiceImplTest.java b/application/src/test/java/run/halo/app/core/user/service/impl/UserServiceImplTest.java
+index 73a42da19c..0ccc653b15 100644
+--- a/application/src/test/java/run/halo/app/core/user/service/impl/UserServiceImplTest.java
++++ b/application/src/test/java/run/halo/app/core/user/service/impl/UserServiceImplTest.java
+@@ -547,6 +547,7 @@ SignUpData createSignUpData(String name, String password) {
+             SignUpData signUpData = new SignUpData();
+             signUpData.setUsername(name);
+             signUpData.setPassword(password);
++            signUpData.setDisplayName(name);
+             return signUpData;
+         }
+     }
+
+From 2766d5359d51f04594792a2db648211cd9810695 Mon Sep 17 00:00:00 2001
+From: AR-26710 <Eden1031@qq.com>
+Date: Thu, 5 Feb 2026 13:23:14 +0800
+Subject: [PATCH 6/6] Fix application:checkstyleMain error issue
+
+- https://github.com/halo-dev/halo/actions/runs/21690851930/job/62568201460
+---
+ .../run/halo/app/core/endpoint/console/UserEndpoint.java     | 5 ++---
+ .../run/halo/app/core/user/service/impl/UserServiceImpl.java | 1 +
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java b/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
+index fc95bd0a4b..52896907d6 100644
+--- a/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
++++ b/application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java
+@@ -524,12 +524,11 @@ private Mono<ServerResponse> updateProfile(ServerRequest request) {
+                     var oldDisplayName = currentUser.getSpec().getDisplayName();
+                     return Mono.just(user)
+                         .filterWhen(u -> {
+-
+                             if (Objects.equals(oldDisplayName, newDisplayName)) {
+                                 return Mono.just(true);
+                             }
+-
+-                            return environmentFetcher.fetch(SystemSetting.User.GROUP, SystemSetting.User.class)
++                            return environmentFetcher.fetch(SystemSetting.User.GROUP,
++                                    SystemSetting.User.class)
+                                 .map(setting -> isDisplayNameAllowed(setting, newDisplayName))
+                                 .defaultIfEmpty(false);
+                         })
+diff --git a/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java b/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
+index 9260b4f0df..3b1a60bd9f 100644
+--- a/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
++++ b/application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java
+@@ -429,6 +429,7 @@ private Set<String> getProtectedUsernamesSet(SystemSetting.User setting) {
+             .map(String::toLowerCase)
+             .collect(Collectors.toUnmodifiableSet());
+     }
++
+     private boolean isUsernameAllowed(SystemSetting.User setting, String username) {
+         Set<String> protectedLowerSet = getProtectedUsernamesSet(setting);
+         return !protectedLowerSet.contains(username.trim().toLowerCase());

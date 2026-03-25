@@ -1,0 +1,273 @@
+{
+  "generated_at": "2026-03-25T14:09:51.021725+00:00",
+  "source": "output/selected_repos.json",
+  "total_tasks": 38,
+  "tasks": [
+    {
+      "instance_id": "microsoft__vscode-304270",
+      "repo": "microsoft/vscode",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "files_changed": 9
+    },
+    {
+      "instance_id": "microsoft__vscode-304258",
+      "repo": "microsoft/vscode",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "files_changed": 7
+    },
+    {
+      "instance_id": "microsoft__vscode-303859",
+      "repo": "microsoft/vscode",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "files_changed": 8
+    },
+    {
+      "instance_id": "openclaw__openclaw-48494",
+      "repo": "openclaw/openclaw",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "files_changed": 7
+    },
+    {
+      "instance_id": "denoland__deno-32981",
+      "repo": "denoland/deno",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "files_changed": 11
+    },
+    {
+      "instance_id": "denoland__deno-32977",
+      "repo": "denoland/deno",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "files_changed": 10
+    },
+    {
+      "instance_id": "denoland__deno-32927",
+      "repo": "denoland/deno",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "files_changed": 10
+    },
+    {
+      "instance_id": "go-gitea__gitea-36446",
+      "repo": "go-gitea/gitea",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "files_changed": 12
+    },
+    {
+      "instance_id": "go-gitea__gitea-36173",
+      "repo": "go-gitea/gitea",
+      "task_type": "feature",
+      "difficulty": "expert",
+      "files_changed": 57
+    },
+    {
+      "instance_id": "go-gitea__gitea-36924",
+      "repo": "go-gitea/gitea",
+      "task_type": "feature",
+      "difficulty": "hard",
+      "files_changed": 12
+    },
+    {
+      "instance_id": "keycloak__keycloak-47403",
+      "repo": "keycloak/keycloak",
+      "task_type": "migration",
+      "difficulty": "expert",
+      "files_changed": 15
+    },
+    {
+      "instance_id": "keycloak__keycloak-47012",
+      "repo": "keycloak/keycloak",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "files_changed": 5
+    },
+    {
+      "instance_id": "keycloak__keycloak-47184",
+      "repo": "keycloak/keycloak",
+      "task_type": "feature",
+      "difficulty": "hard",
+      "files_changed": 12
+    },
+    {
+      "instance_id": "pingcap__tidb-66643",
+      "repo": "pingcap/tidb",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "files_changed": 5
+    },
+    {
+      "instance_id": "pingcap__tidb-66349",
+      "repo": "pingcap/tidb",
+      "task_type": "bugfix",
+      "difficulty": "expert",
+      "files_changed": 34
+    },
+    {
+      "instance_id": "pingcap__tidb-66617",
+      "repo": "pingcap/tidb",
+      "task_type": "feature",
+      "difficulty": "expert",
+      "files_changed": 24
+    },
+    {
+      "instance_id": "home-assistant__core-165173",
+      "repo": "home-assistant/core",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "files_changed": 6
+    },
+    {
+      "instance_id": "home-assistant__core-166464",
+      "repo": "home-assistant/core",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "files_changed": 5
+    },
+    {
+      "instance_id": "home-assistant__core-161974",
+      "repo": "home-assistant/core",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "files_changed": 5
+    },
+    {
+      "instance_id": "mermaid-js__mermaid-7147",
+      "repo": "mermaid-js/mermaid",
+      "task_type": "feature",
+      "difficulty": "expert",
+      "files_changed": 29
+    },
+    {
+      "instance_id": "mermaid-js__mermaid-7457",
+      "repo": "mermaid-js/mermaid",
+      "task_type": "feature",
+      "difficulty": "hard",
+      "files_changed": 10
+    },
+    {
+      "instance_id": "mermaid-js__mermaid-7270",
+      "repo": "mermaid-js/mermaid",
+      "task_type": "feature",
+      "difficulty": "hard",
+      "files_changed": 10
+    },
+    {
+      "instance_id": "nushell__nushell-16765",
+      "repo": "nushell/nushell",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "files_changed": 10
+    },
+    {
+      "instance_id": "nushell__nushell-16399",
+      "repo": "nushell/nushell",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "files_changed": 5
+    },
+    {
+      "instance_id": "etcd-io__etcd-20492",
+      "repo": "etcd-io/etcd",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "files_changed": 6
+    },
+    {
+      "instance_id": "halo-dev__halo-8310",
+      "repo": "halo-dev/halo",
+      "task_type": "feature",
+      "difficulty": "expert",
+      "files_changed": 16
+    },
+    {
+      "instance_id": "halo-dev__halo-8304",
+      "repo": "halo-dev/halo",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "files_changed": 6
+    },
+    {
+      "instance_id": "yt-dlp__yt-dlp-16269",
+      "repo": "yt-dlp/yt-dlp",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "files_changed": 7
+    },
+    {
+      "instance_id": "yt-dlp__yt-dlp-16231",
+      "repo": "yt-dlp/yt-dlp",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "files_changed": 7
+    },
+    {
+      "instance_id": "ytdl-org__youtube-dl-33216",
+      "repo": "ytdl-org/youtube-dl",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "files_changed": 10
+    },
+    {
+      "instance_id": "ytdl-org__youtube-dl-32987",
+      "repo": "ytdl-org/youtube-dl",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "files_changed": 5
+    },
+    {
+      "instance_id": "ytdl-org__youtube-dl-33082",
+      "repo": "ytdl-org/youtube-dl",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "files_changed": 6
+    },
+    {
+      "instance_id": "syncthing__syncthing-10579",
+      "repo": "syncthing/syncthing",
+      "task_type": "bugfix",
+      "difficulty": "expert",
+      "files_changed": 15
+    },
+    {
+      "instance_id": "syncthing__syncthing-10573",
+      "repo": "syncthing/syncthing",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "files_changed": 7
+    },
+    {
+      "instance_id": "infiniflow__ragflow-13709",
+      "repo": "infiniflow/ragflow",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "files_changed": 7
+    },
+    {
+      "instance_id": "infiniflow__ragflow-13650",
+      "repo": "infiniflow/ragflow",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "files_changed": 7
+    },
+    {
+      "instance_id": "mobile-dev-inc__Maestro-2980",
+      "repo": "mobile-dev-inc/Maestro",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "files_changed": 9
+    },
+    {
+      "instance_id": "mobile-dev-inc__Maestro-1946",
+      "repo": "mobile-dev-inc/Maestro",
+      "task_type": "feature",
+      "difficulty": "expert",
+      "files_changed": 38
+    }
+  ]
+}

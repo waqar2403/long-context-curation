@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "instance_id": "ytdl-org__youtube-dl-33216",
+  "repo": {
+    "full_name": "ytdl-org/youtube-dl",
+    "url": "https://github.com/ytdl-org/youtube-dl",
+    "base_commit": "1e109aaee13a30e2a23f982410ffb3e4f73913df",
+    "primary_language": "Python",
+    "languages": [
+      "Python"
+    ]
+  },
+  "problem": {
+    "statement": "## Checklist\n\n- [ ] I'm reporting a broken site support issue\n- [x] I've verified that I'm running youtube-dl version **2025.10.19**\n- [x] I've checked that all provided URLs are alive and playable in a browser\n- [x] I've checked that all URLs and arguments with special characters are properly quoted or escaped\n- [x] I've searched the bugtracker for similar bug reports including closed ones\n- [x] I've read bugs section in FAQ\n\n\n## Verbose log\n\nFull log attached as VerboseLog.txt, otherwise I get **Body can not be longer than 65536 characters**\n[VerboseLog.txt](https://github.com/user-attachments/files/23539233/VerboseLog.txt)\n```\nyoutube-dl --extract-audio --audio-format mp3 --user-agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36\" https://www.youtube.com/watch?v=PqUenEMwsdQ&list=PL_tjt9sD4AP252A4D51sLRT11fuW3EhQL -v\n[debug] System config: []\n[debug] User config: []\n[debug] Custom config: []\n[debug] Command-line args: ['--extract-audio', '--audio-format', 'mp3', '--user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36', 'https://www.youtube.com/watch?v=PqUenEMwsdQ&list=PL_tjt9sD4AP252A4D51sLRT11fuW3EhQL', '-v']\n[debug] Encodings: locale UTF-8, fs utf-8, out utf-8, pref UTF-8\n[debug] youtube-dl version 2025.10.19 [1e109aaee]\n[debug] ** This version was built from the latest master code at https://github.com/ytdl-org/youtube-dl.\n[debug] ** For support, visit the main site.\n[debug] Python 3.9.6 (CPython arm64 64bit) - macOS-15.6.1-arm64-arm-64bit - LibreSSL 2.8.3\n[debug] exe versions: ffmpeg 8.0, ffprobe 8.0\n[debug] Proxy map: {}\n[youtube:tab] Downloading playlist PL_tjt9sD4AP252A4D51sLRT11fuW3EhQL - add --no-playlist to just download video PqUenEMwsdQ\n[youtube:tab] PL_tjt9sD4AP252A4D51sLRT11fuW3EhQL: Downloading webpage\n[download] Downloading playlist: Fun Times\n[youtube:tab] playlist Fun Times: Downloading 200 videos\n[download] Downloading video 1 of 200\n[youtube] PqUenEMwsdQ: Downloading webpage\n[debug] [youtube] Forcing \"main\" player JS variant for player 0004de42\n        original url = https://www.youtube.com/s/player/ef5f17ca/player_ias.vflset/en_US/base.js\n[youtube] PqUenEMwsdQ: Downloading IOS API JSON\nWARNING: Unknown codec vp09.00.40.08\nWARNING: Unknown codec vp09.00.31.08\nWARNING: Unknown codec vp09.00.30.08\nWARNING: Unknown codec vp09.00.21.08\nWARNING: Unknown codec vp09.00.20.08\nWARNING: Unknown codec vp09.00.11.08\n[youtube] PqUenEMwsdQ: Downloading m3u8 information\nWARNING: Unknown codec vp09.00.11.08\nWARNING: Unknown codec vp09.00.20.08\nWARNING: Unknown codec vp09.00.20.08\nWARNING: Unknown codec vp09.00.21.08\nWARNING: Unknown codec vp09.00.30.08\nWARNING: Unknown codec vp09.00.31.08\nWARNING: Unknown codec vp09.00.40.08\n[debug] Invoking downloader on 'https://manifest.googlevideo.com/api/manifest/hls_playlist/expire/1763114584/ei/-KkWafSdAraLsfIP7cLJsA0/ip/2600:382:b192:e830:64d2:a620:68f0:aa47/id/3ea51e9c4330b1d4/itag/614/source/youtube/requiressl/yes/ratebypass/yes/pfa/1/wft/1/sgovp/clen%3D4578367%3Bdur%3D214.640%3Bgir%3Dyes%3Bitag%3D248%3Blmt%3D1586028917929782/rqh/1/hls_chunk_host/rr2---sn-n4v7snll.googlevideo.com/xpc/EgVo2aDSNQ%3D%3D/cps/348/met/1763092984,/mh/bg/mm/31,29/mn/sn-n4v7snll,sn-o097znzr/ms/au,rdu/mv/m/mvi/2/pl/38/rms/au,au/gcr/us/initcwndbps/2211250/bui/AdEuB5QT-6iaXGZZjQsFQ8ZuRQagE2aGNIqQfWA1AKyACBtZZKtzyGKfsKMXLbkTZmq8pGQWEQeWKpkW/spc/6b0G_FDLx8DzfxMHuf_u0nvJVuNnyDMSVpQLvbDO9KTLKsm-xPO7sZEhgBFFE6XJ/vprv/1/playlist_type/DVR/dover/13/txp/5531432/mt/1763092673/fvip/4/short_key/1/keepalive/yes/fexp/51552689,51565116,51565681,51580968/sparams/expire,ei,ip,id,itag,source,requiressl,ratebypass,pfa,wft,sgovp,rqh,xpc,gcr,bui,spc,vprv,playlist_type/sig/AJfQdSswRQIhAP2A8ls6wvmXFX-jKuNgC00AZx-ccs-ImXKqhQxeNV75AiByzwQbtjb7u3UsEQm8xl-Dp4vhN1GHYFiZKf6a9WPyPg%3D%3D/lsparams/hls_chunk_host,cps,met,mh,mm,mn,ms,mv,mvi,pl,rms,initcwndbps/lsig/APaTxxMwRQIgQ1J0tyg7jyTPcem1pMXm_AaJvKU0tmB2Z7CMOiB66q8CIQDWITK5OQamzr6QlRMkyDf0mHE32p0WhGCe8X0KszlStw%3D%3D/playlist/index.m3u8'\n[hlsnative] Downloading m3u8 manifest\nWARNING: hlsnative has detected features it does not support, extraction will be delegated to ffmpeg\n[download] Destination: Another One Bites The Dust (Remastered 2011)-PqUenEMwsdQ.mp4\n[debug] ffmpeg command line: ffmpeg -y -loglevel verbose -headers 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\n.\n.\n.\nExiting with exit code 0\n[ffmpeg] Downloaded 4567201 bytes\n[download] 100% of 4.36MiB in 00:04\n[download] 100% of 4.36MiB in 00:04\n[debug] ffmpeg command line: ffprobe -show_streams 'file:Another One Bites The Dust (Remastered 2011)-PqUenEMwsdQ.mp4'\n[debug] ffmpeg command line: ffprobe -show_streams 'file:Another One Bites The Dust (Remastered 2011)-PqUenEMwsdQ.mp4'\nERROR: WARNING: unable to obtain file audio codec with ffprobe\nTraceback (most recent call last):\n  File \"/Users/bk/wb/py/youtube-dl/lib/python3.9/site-packages/youtube_dl/YoutubeDL.py\", line 2334, in post_process\n    files_to_delete, info = pp.run(info)\n  File \"/Users/bk/wb/py/youtube-dl/lib/python3.9/site-packages/youtube_dl/postprocessor/ffmpeg.py\", line 270, in run\n    raise PostProcessingError('WARNING: unable to obtain file audio codec with ffprobe')\nyoutube_dl.utils.PostProcessingError: WARNING: unable to obtain file audio codec with ffprobe\n```\n\n## Description\n\nGetting **ERROR: WARNING: unable to obtain file audio codec with ffprobe**. Have tried this with multiple URL's and eve ones that have worked previously and get the same error on all of them.  I did see similar issues (all 2+ years ago), however they did not offer a fix that worked for me. Most seem to indicate that ffprobe is broken, but when I run the command I see in the debug seems execute just fine.",
+    "source": "issue",
+    "source_url": "https://github.com/ytdl-org/youtube-dl/issues/33217",
+    "source_id": 33217
+  },
+  "gold_patch": {
+    "patch_file": "gold.patch",
+    "affected_files": [
+      "test/helper.py",
+      "test/test_traversal.py",
+      "test/test_utils.py",
+      "youtube_dl/YoutubeDL.py",
+      "youtube_dl/compat.py",
+      "youtube_dl/extractor/common.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/options.py",
+      "youtube_dl/traversal.py",
+      "youtube_dl/utils.py"
+    ],
+    "affected_directories": [
+      "test",
+      "youtube_dl",
+      "youtube_dl/extractor"
+    ],
+    "files_changed": 10,
+    "directories_changed": 3,
+    "insertions": 818,
+    "deletions": 186,
+    "test_files_changed": [
+      "test/helper.py",
+      "test/test_traversal.py",
+      "test/test_utils.py"
+    ],
+    "source_files_changed": [
+      "youtube_dl/YoutubeDL.py",
+      "youtube_dl/compat.py",
+      "youtube_dl/extractor/common.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/options.py",
+      "youtube_dl/traversal.py",
+      "youtube_dl/utils.py"
+    ]
+  },
+  "provenance": {
+    "pr_number": 33216,
+    "pr_url": "https://github.com/ytdl-org/youtube-dl/pull/33216",
+    "pr_title": "[YouTube,etc]",
+    "pr_merged_at": "2025-11-21T01:52:11Z",
+    "issue_number": 33217,
+    "issue_url": "https://github.com/ytdl-org/youtube-dl/issues/33217",
+    "issue_created_at": "2025-11-14T04:26:30Z",
+    "issue_labels": [
+      "request"
+    ]
+  },
+  "classification": {
+    "task_type": "bugfix",
+    "difficulty_tier": "hard",
+    "reasoning_types": [
+      "cross-module"
+    ],
+    "description": ""
+  },
+  "difficulty_signals": {
+    "files_changed": 10,
+    "directories_changed": 3,
+    "cross_package": false,
+    "insertions": 818,
+    "deletions": 186,
+    "dependency_depth": 7,
+    "requires_test_understanding": true,
+    "requires_config_understanding": false,
+    "estimated_human_hours": 105.4
+  },
+  "contamination": {
+    "issue_created_at": "2025-11-14T04:26:30Z",
+    "pr_merged_at": "2025-11-21T01:52:11Z",
+    "training_cutoff_safe": false,
+    "solution_in_issue": false,
+    "solution_in_pr_comments": false,
+    "solution_in_commit_message": false,
+    "synthetic": false
+  },
+  "environment": {
+    "runtime": "python",
+    "runtime_version": "3.11",
+    "package_manager": "pip",
+    "install_command": "pip install -r requirements.txt",
+    "build_command": "",
+    "setup_commands": [],
+    "env_vars": {},
+    "docker_image": null,
+    "timeout_seconds": 1200
+  },
+  "validation": {
+    "test_command": "python -m pytest",
+    "fail_to_pass": [
+      "test/helper.py",
+      "test/test_traversal.py",
+      "test/test_utils.py"
+    ],
+    "pass_to_pass": []
+  },
+  "context": {
+    "required_files": [
+      "test/helper.py",
+      "test/test_traversal.py",
+      "test/test_utils.py",
+      "youtube_dl/YoutubeDL.py",
+      "youtube_dl/compat.py",
+      "youtube_dl/extractor/common.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/options.py",
+      "youtube_dl/traversal.py",
+      "youtube_dl/utils.py"
+    ],
+    "dependency_chain": [
+      "youtube_dl/YoutubeDL.py",
+      "youtube_dl/compat.py",
+      "youtube_dl/extractor/common.py",
+      "youtube_dl/extractor/youtube.py",
+      "youtube_dl/options.py",
+      "youtube_dl/traversal.py",
+      "youtube_dl/utils.py"
+    ],
+    "min_context_tokens": 20000,
+    "total_repo_files": 0,
+    "total_repo_loc": 0
+  }
+}

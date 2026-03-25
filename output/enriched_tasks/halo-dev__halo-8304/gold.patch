@@ -1,0 +1,115 @@
+From 9ad1542cfe65de97c5232792cd17657906f33d1b Mon Sep 17 00:00:00 2001
+From: AR-26710 <Eden1031@qq.com>
+Date: Mon, 2 Feb 2026 04:45:27 +0800
+Subject: [PATCH] Add author page article display count configuration
+
+---
+ api/src/main/java/run/halo/app/infra/SystemSetting.java    | 1 +
+ .../java/run/halo/app/theme/finders/vo/SiteSettingVo.java  | 4 +++-
+ .../theme/router/factories/AuthorPostsRouteFactory.java    | 2 +-
+ .../extensions/system-configurable-configmap.yaml          | 1 +
+ .../src/main/resources/extensions/system-setting.yaml      | 7 +++++++
+ .../halo/app/theme/router/factories/RouteFactoryTest.java  | 6 ++++++
+ 6 files changed, 19 insertions(+), 2 deletions(-)
+
+diff --git a/api/src/main/java/run/halo/app/infra/SystemSetting.java b/api/src/main/java/run/halo/app/infra/SystemSetting.java
+index f1c5567629..9239adf3bf 100644
+--- a/api/src/main/java/run/halo/app/infra/SystemSetting.java
++++ b/api/src/main/java/run/halo/app/infra/SystemSetting.java
+@@ -144,6 +144,7 @@ public static class Post {
+         Integer archivePageSize;
+         Integer categoryPageSize;
+         Integer tagPageSize;
++        Integer authorPageSize;
+         Boolean review;
+         String slugGenerationStrategy;
+ 
+diff --git a/application/src/main/java/run/halo/app/theme/finders/vo/SiteSettingVo.java b/application/src/main/java/run/halo/app/theme/finders/vo/SiteSettingVo.java
+index ffd896de0b..03f8286060 100644
+--- a/application/src/main/java/run/halo/app/theme/finders/vo/SiteSettingVo.java
++++ b/application/src/main/java/run/halo/app/theme/finders/vo/SiteSettingVo.java
+@@ -83,6 +83,7 @@ public static SiteSettingVo from(Map<String, String> data) {
+                 .archivePageSize(postSetting.getArchivePageSize())
+                 .categoryPageSize(postSetting.getCategoryPageSize())
+                 .tagPageSize(postSetting.getTagPageSize())
++                .authorPageSize(postSetting.getAuthorPageSize())
+                 .build())
+             .seo(SeoSetting.builder()
+                 .blockSpiders(seoSetting.getBlockSpiders())
+@@ -116,7 +117,8 @@ public record PostSetting(
+         Integer postPageSize,
+         Integer archivePageSize,
+         Integer categoryPageSize,
+-        Integer tagPageSize
++        Integer tagPageSize,
++        Integer authorPageSize
+     ) {
+     }
+ 
+diff --git a/application/src/main/java/run/halo/app/theme/router/factories/AuthorPostsRouteFactory.java b/application/src/main/java/run/halo/app/theme/router/factories/AuthorPostsRouteFactory.java
+index 8797857061..d1531808e7 100644
+--- a/application/src/main/java/run/halo/app/theme/router/factories/AuthorPostsRouteFactory.java
++++ b/application/src/main/java/run/halo/app/theme/router/factories/AuthorPostsRouteFactory.java
+@@ -90,7 +90,7 @@ protected Mono<Boolean> hasPostManageRole(String username) {
+     private Mono<UrlContextListResult<ListedPostVo>> postList(ServerRequest request, String name) {
+         String path = request.path();
+         int pageNum = pageNumInPathVariable(request);
+-        return configuredPageSize(environmentFetcher, SystemSetting.Post::getPostPageSize)
++        return configuredPageSize(environmentFetcher, SystemSetting.Post::getAuthorPageSize)
+             .flatMap(pageSize -> postFinder.listByOwner(pageNum, pageSize, name))
+             .doOnNext(list -> {
+                 list.getItems().forEach(listedPostVo -> {
+diff --git a/application/src/main/resources/extensions/system-configurable-configmap.yaml b/application/src/main/resources/extensions/system-configurable-configmap.yaml
+index 64c98e0965..7ea7c55abf 100644
+--- a/application/src/main/resources/extensions/system-configurable-configmap.yaml
++++ b/application/src/main/resources/extensions/system-configurable-configmap.yaml
+@@ -34,6 +34,7 @@ data:
+       "archivePageSize": 10,
+       "categoryPageSize": 10,
+       "tagPageSize": 10,
++      "authorPageSize": 10,
+       "slugGenerationStrategy": "generateByTitle",
+       "attachmentPolicyName": "default-policy"
+     }
+diff --git a/application/src/main/resources/extensions/system-setting.yaml b/application/src/main/resources/extensions/system-setting.yaml
+index b3a5c668f9..57e3b2827c 100644
+--- a/application/src/main/resources/extensions/system-setting.yaml
++++ b/application/src/main/resources/extensions/system-setting.yaml
+@@ -70,6 +70,13 @@ spec:
+           min: 1
+           max: 100
+           validation: required
++        - $formkit: number
++          label: "作者页文章显示条数"
++          name: authorPageSize
++          value: 10
++          min: 1
++          max: 100
++          validation: required
+         - $formkit: select
+           label: "别名生成策略"
+           name: slugGenerationStrategy
+diff --git a/application/src/test/java/run/halo/app/theme/router/factories/RouteFactoryTest.java b/application/src/test/java/run/halo/app/theme/router/factories/RouteFactoryTest.java
+index e624ad3c4a..fcd9830890 100644
+--- a/application/src/test/java/run/halo/app/theme/router/factories/RouteFactoryTest.java
++++ b/application/src/test/java/run/halo/app/theme/router/factories/RouteFactoryTest.java
+@@ -28,6 +28,7 @@ void configuredPageSize() {
+         post.setArchivePageSize(2);
+         post.setCategoryPageSize(3);
+         post.setTagPageSize(null);
++        post.setAuthorPageSize(4);
+         when(environmentFetcher.fetchPost()).thenReturn(Mono.just(post));
+ 
+         TestRouteFactory routeFactory = new TestRouteFactory();
+@@ -48,6 +49,11 @@ void configuredPageSize() {
+             routeFactory.configuredPageSize(environmentFetcher,
+                 SystemSetting.Post::getArchivePageSize).block())
+             .isEqualTo(post.getArchivePageSize());
++        
++        assertThat(
++            routeFactory.configuredPageSize(environmentFetcher,
++                SystemSetting.Post::getAuthorPageSize).block())
++            .isEqualTo(post.getAuthorPageSize());
+     }
+ 
+     static class TestRouteFactory implements RouteFactory {

@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "instance_id": "halo-dev__halo-8310",
+  "repo": {
+    "full_name": "halo-dev/halo",
+    "url": "https://github.com/halo-dev/halo",
+    "base_commit": "a1e25305f0cc9af6c20ca4fbd31cd46c0bd8b305",
+    "primary_language": "Java",
+    "languages": [
+      "Java"
+    ]
+  },
+  "problem": {
+    "statement": "### \u524d\u7f6e\u6761\u4ef6\n\n- [x] \u5df2\u7ecf\u5728 [Issues](https://github.com/halo-dev/halo/issues) \u5217\u8868\u4e2d\u641c\u7d22\u4e86\u76f8\u5173\u95ee\u9898\u3002\n- [x] \u8fd9\u662f\u548c Halo \u76f8\u5173\u7684\u7279\u6027\uff0c\u5982\u679c\u662f\u975e\u9879\u76ee\u672c\u8eab\u7684\u95ee\u9898\uff0c\u5efa\u8bae\u5728 [Discussions](https://github.com/halo-dev/halo/discussions) \u63d0\u4ea4\u3002\n- [x] \u5982\u679c\u662f\u63d2\u4ef6\u548c\u4e3b\u9898\u7279\u6027\u5efa\u8bae\uff0c\u8bf7\u5728\u5bf9\u5e94\u7684\u63d2\u4ef6\u548c\u4e3b\u9898\u4ed3\u5e93\u63d0\u4ea4\u3002\n\n### \u4f60\u5f53\u524d\u4f7f\u7528\u7684\u7248\u672c\n\n2.22.0-alpha.1\n\n### \u63cf\u8ff0\u4e00\u4e0b\u6b64\u7279\u6027\n\n\u6b64\u9700\u6c42\u4e3a\u5bf9 #7165 \u7684\u8865\u5145\u3002\n\n\u5f53\u524d\u7248\u672c\u652f\u6301\u914d\u7f6e\u4fdd\u7559\u7528\u6237\u540d `name` \uff0c\u7528\u4e8e\u9650\u5236\u7528\u6237\u5728\u6ce8\u518c\u65f6\u4f7f\u7528\u3002\u4f46\u5728\u4e3b\u9898\u3001\u63d2\u4ef6\u5c42\u9762\uff0c\u5927\u591a\u6570\u573a\u666f\u5b9e\u9645\u5c55\u793a\u7684\u662f `displayName` \u3002\n\n\u4e3a\u907f\u514d\u7528\u6237\u901a\u8fc7\u663e\u793a\u540d\u79f0\u9020\u6210\u5bf9\u7f51\u7ad9\u5173\u952e\u4eba\u5458\uff08\u5982\u7ba1\u7406\u5458\u3001\u5b98\u65b9\u8d26\u53f7\u7b49\uff09\u7684\u8bef\u8ba4\uff0c\u6709\u5fc5\u8981\u540c\u65f6\u5bf9\u7528\u6237\u540d  `name`  \u4e0e\u663e\u793a\u540d\u79f0  `displayName` \u8fdb\u884c\u9650\u5236\uff0c\u4ee5\u63d0\u5347\u6574\u4f53\u7684\u8fa8\u8bc6\u5ea6\u4e0e\u5b89\u5168\u6027\u3002\n\n### \u9644\u52a0\u4fe1\u606f\n\n_No response_",
+    "source": "issue",
+    "source_url": "https://github.com/halo-dev/halo/issues/8019",
+    "source_id": 8019
+  },
+  "gold_patch": {
+    "patch_file": "gold.patch",
+    "affected_files": [
+      "application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java",
+      "application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java",
+      "application/src/main/java/run/halo/app/infra/exception/RestrictedNameException.java",
+      "application/src/main/resources/config/i18n/messages.properties",
+      "application/src/main/resources/config/i18n/messages_es.properties",
+      "application/src/main/resources/config/i18n/messages_zh.properties",
+      "application/src/main/resources/extensions/system-setting.yaml",
+      "application/src/main/resources/templates/gateway_fragments/signup.html",
+      "application/src/main/resources/templates/gateway_fragments/signup.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_en.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_es.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties",
+      "application/src/test/java/run/halo/app/core/user/service/impl/UserServiceImplTest.java",
+      "ui/console-src/modules/system/users/components/UserCreationModal.vue",
+      "ui/console-src/modules/system/users/components/UserEditingModal.vue",
+      "ui/uc-src/modules/profile/components/ProfileEditingModal.vue"
+    ],
+    "affected_directories": [
+      "application/src/main/java/run/halo/app/core/endpoint/console",
+      "application/src/main/java/run/halo/app/core/user/service/impl",
+      "application/src/main/java/run/halo/app/infra/exception",
+      "application/src/main/resources/config/i18n",
+      "application/src/main/resources/extensions",
+      "application/src/main/resources/templates/gateway_fragments",
+      "application/src/test/java/run/halo/app/core/user/service/impl",
+      "ui/console-src/modules/system/users/components",
+      "ui/uc-src/modules/profile/components"
+    ],
+    "files_changed": 16,
+    "directories_changed": 9,
+    "insertions": 108,
+    "deletions": 12,
+    "test_files_changed": [
+      "application/src/test/java/run/halo/app/core/user/service/impl/UserServiceImplTest.java"
+    ],
+    "source_files_changed": [
+      "application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java",
+      "application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java",
+      "application/src/main/java/run/halo/app/infra/exception/RestrictedNameException.java",
+      "application/src/main/resources/config/i18n/messages.properties",
+      "application/src/main/resources/config/i18n/messages_es.properties",
+      "application/src/main/resources/config/i18n/messages_zh.properties",
+      "application/src/main/resources/extensions/system-setting.yaml",
+      "application/src/main/resources/templates/gateway_fragments/signup.html",
+      "application/src/main/resources/templates/gateway_fragments/signup.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_en.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_es.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties",
+      "ui/console-src/modules/system/users/components/UserCreationModal.vue",
+      "ui/console-src/modules/system/users/components/UserEditingModal.vue",
+      "ui/uc-src/modules/profile/components/ProfileEditingModal.vue"
+    ]
+  },
+  "provenance": {
+    "pr_number": 8310,
+    "pr_url": "https://github.com/halo-dev/halo/pull/8310",
+    "pr_title": "Protected names while supporting both username and displayname",
+    "pr_merged_at": "2026-02-06T04:50:57Z",
+    "issue_number": 8019,
+    "issue_url": "https://github.com/halo-dev/halo/issues/8019",
+    "issue_created_at": "2025-12-13T07:42:18Z",
+    "issue_labels": [
+      "area/core",
+      "kind/improvement"
+    ]
+  },
+  "classification": {
+    "task_type": "feature",
+    "difficulty_tier": "expert",
+    "reasoning_types": [
+      "cross-module",
+      "config-propagation",
+      "error-handling-chain"
+    ],
+    "description": ""
+  },
+  "difficulty_signals": {
+    "files_changed": 16,
+    "directories_changed": 9,
+    "cross_package": false,
+    "insertions": 108,
+    "deletions": 12,
+    "dependency_depth": 15,
+    "requires_test_understanding": true,
+    "requires_config_understanding": true,
+    "estimated_human_hours": 20.0
+  },
+  "contamination": {
+    "issue_created_at": "2025-12-13T07:42:18Z",
+    "pr_merged_at": "2026-02-06T04:50:57Z",
+    "training_cutoff_safe": true,
+    "solution_in_issue": false,
+    "solution_in_pr_comments": false,
+    "solution_in_commit_message": false,
+    "synthetic": false
+  },
+  "environment": {
+    "runtime": "unknown",
+    "runtime_version": "",
+    "package_manager": "unknown",
+    "install_command": "",
+    "build_command": "",
+    "setup_commands": [],
+    "env_vars": {},
+    "docker_image": null,
+    "timeout_seconds": 1200
+  },
+  "validation": {
+    "test_command": "",
+    "fail_to_pass": [
+      "application/src/test/java/run/halo/app/core/user/service/impl/UserServiceImplTest.java"
+    ],
+    "pass_to_pass": []
+  },
+  "context": {
+    "required_files": [
+      "application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java",
+      "application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java",
+      "application/src/main/java/run/halo/app/infra/exception/RestrictedNameException.java",
+      "application/src/main/resources/config/i18n/messages.properties",
+      "application/src/main/resources/config/i18n/messages_es.properties",
+      "application/src/main/resources/config/i18n/messages_zh.properties",
+      "application/src/main/resources/extensions/system-setting.yaml",
+      "application/src/main/resources/templates/gateway_fragments/signup.html",
+      "application/src/main/resources/templates/gateway_fragments/signup.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_en.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_es.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties",
+      "application/src/test/java/run/halo/app/core/user/service/impl/UserServiceImplTest.java",
+      "ui/console-src/modules/system/users/components/UserCreationModal.vue",
+      "ui/console-src/modules/system/users/components/UserEditingModal.vue",
+      "ui/uc-src/modules/profile/components/ProfileEditingModal.vue"
+    ],
+    "dependency_chain": [
+      "application/src/main/java/run/halo/app/core/endpoint/console/UserEndpoint.java",
+      "application/src/main/java/run/halo/app/core/user/service/impl/UserServiceImpl.java",
+      "application/src/main/java/run/halo/app/infra/exception/RestrictedNameException.java",
+      "application/src/main/resources/config/i18n/messages.properties",
+      "application/src/main/resources/config/i18n/messages_es.properties",
+      "application/src/main/resources/config/i18n/messages_zh.properties",
+      "application/src/main/resources/extensions/system-setting.yaml",
+      "application/src/main/resources/templates/gateway_fragments/signup.html",
+      "application/src/main/resources/templates/gateway_fragments/signup.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_en.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_es.properties",
+      "application/src/main/resources/templates/gateway_fragments/signup_zh_TW.properties",
+      "ui/console-src/modules/system/users/components/UserCreationModal.vue",
+      "ui/console-src/modules/system/users/components/UserEditingModal.vue",
+      "ui/uc-src/modules/profile/components/ProfileEditingModal.vue"
+    ],
+    "min_context_tokens": 32000,
+    "total_repo_files": 0,
+    "total_repo_loc": 0
+  }
+}

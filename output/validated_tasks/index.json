@@ -1,0 +1,395 @@
+{
+  "generated_at": "2026-03-25T14:19:02.682285+00:00",
+  "source": "output/enriched_tasks",
+  "total_passed": 28,
+  "total_failed": 8,
+  "difficulty_distribution": {
+    "hard": 10,
+    "medium": 13,
+    "expert": 5
+  },
+  "language_distribution": {
+    "Rust": 1,
+    "JavaScript": 6,
+    "Go": 8,
+    "Python": 5,
+    "Java": 3,
+    "TypeScript": 5
+  },
+  "task_type_distribution": {
+    "bugfix": 15,
+    "feature": 12,
+    "migration": 1
+  },
+  "reasoning_type_distribution": {
+    "cross-module": 27,
+    "config-propagation": 14,
+    "error-handling-chain": 2,
+    "api-boundary": 6,
+    "type-system": 5
+  },
+  "tasks": [
+    {
+      "instance_id": "denoland__deno-32927",
+      "repo": "denoland/deno",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation"
+      ],
+      "files_changed": 10,
+      "primary_language": "Rust",
+      "has_patch": true
+    },
+    {
+      "instance_id": "denoland__deno-32977",
+      "repo": "denoland/deno",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation"
+      ],
+      "files_changed": 10,
+      "primary_language": "JavaScript",
+      "has_patch": true
+    },
+    {
+      "instance_id": "denoland__deno-32981",
+      "repo": "denoland/deno",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation",
+        "error-handling-chain"
+      ],
+      "files_changed": 11,
+      "primary_language": "JavaScript",
+      "has_patch": true
+    },
+    {
+      "instance_id": "etcd-io__etcd-20492",
+      "repo": "etcd-io/etcd",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module",
+        "api-boundary"
+      ],
+      "files_changed": 6,
+      "primary_language": "Go",
+      "has_patch": true
+    },
+    {
+      "instance_id": "go-gitea__gitea-36173",
+      "repo": "go-gitea/gitea",
+      "task_type": "feature",
+      "difficulty": "expert",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation",
+        "type-system",
+        "error-handling-chain"
+      ],
+      "files_changed": 57,
+      "primary_language": "Go",
+      "has_patch": true
+    },
+    {
+      "instance_id": "go-gitea__gitea-36446",
+      "repo": "go-gitea/gitea",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation"
+      ],
+      "files_changed": 12,
+      "primary_language": "Go",
+      "has_patch": true
+    },
+    {
+      "instance_id": "go-gitea__gitea-36924",
+      "repo": "go-gitea/gitea",
+      "task_type": "feature",
+      "difficulty": "hard",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation",
+        "api-boundary"
+      ],
+      "files_changed": 12,
+      "primary_language": "Go",
+      "has_patch": true
+    },
+    {
+      "instance_id": "home-assistant__core-161974",
+      "repo": "home-assistant/core",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation"
+      ],
+      "files_changed": 5,
+      "primary_language": "Python",
+      "has_patch": true
+    },
+    {
+      "instance_id": "home-assistant__core-165173",
+      "repo": "home-assistant/core",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module"
+      ],
+      "files_changed": 6,
+      "primary_language": "Python",
+      "has_patch": true
+    },
+    {
+      "instance_id": "home-assistant__core-166464",
+      "repo": "home-assistant/core",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation"
+      ],
+      "files_changed": 5,
+      "primary_language": "Python",
+      "has_patch": true
+    },
+    {
+      "instance_id": "infiniflow__ragflow-13650",
+      "repo": "infiniflow/ragflow",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module",
+        "api-boundary"
+      ],
+      "files_changed": 7,
+      "primary_language": "Python",
+      "has_patch": true
+    },
+    {
+      "instance_id": "infiniflow__ragflow-13709",
+      "repo": "infiniflow/ragflow",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation",
+        "type-system"
+      ],
+      "files_changed": 7,
+      "primary_language": "Python",
+      "has_patch": true
+    },
+    {
+      "instance_id": "keycloak__keycloak-47012",
+      "repo": "keycloak/keycloak",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module"
+      ],
+      "files_changed": 5,
+      "primary_language": "Java",
+      "has_patch": true
+    },
+    {
+      "instance_id": "keycloak__keycloak-47184",
+      "repo": "keycloak/keycloak",
+      "task_type": "feature",
+      "difficulty": "hard",
+      "reasoning_types": [
+        "cross-module",
+        "api-boundary"
+      ],
+      "files_changed": 12,
+      "primary_language": "Java",
+      "has_patch": true
+    },
+    {
+      "instance_id": "keycloak__keycloak-47403",
+      "repo": "keycloak/keycloak",
+      "task_type": "migration",
+      "difficulty": "expert",
+      "reasoning_types": [
+        "cross-module"
+      ],
+      "files_changed": 15,
+      "primary_language": "Java",
+      "has_patch": true
+    },
+    {
+      "instance_id": "mermaid-js__mermaid-7147",
+      "repo": "mermaid-js/mermaid",
+      "task_type": "feature",
+      "difficulty": "expert",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation",
+        "api-boundary",
+        "type-system"
+      ],
+      "files_changed": 29,
+      "primary_language": "JavaScript",
+      "has_patch": true
+    },
+    {
+      "instance_id": "mermaid-js__mermaid-7270",
+      "repo": "mermaid-js/mermaid",
+      "task_type": "feature",
+      "difficulty": "hard",
+      "reasoning_types": [
+        "cross-module"
+      ],
+      "files_changed": 10,
+      "primary_language": "JavaScript",
+      "has_patch": true
+    },
+    {
+      "instance_id": "mermaid-js__mermaid-7457",
+      "repo": "mermaid-js/mermaid",
+      "task_type": "feature",
+      "difficulty": "hard",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation",
+        "type-system"
+      ],
+      "files_changed": 10,
+      "primary_language": "TypeScript",
+      "has_patch": true
+    },
+    {
+      "instance_id": "microsoft__vscode-303859",
+      "repo": "microsoft/vscode",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "reasoning_types": [
+        "cross-module"
+      ],
+      "files_changed": 8,
+      "primary_language": "TypeScript",
+      "has_patch": true
+    },
+    {
+      "instance_id": "microsoft__vscode-304258",
+      "repo": "microsoft/vscode",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module"
+      ],
+      "files_changed": 7,
+      "primary_language": "TypeScript",
+      "has_patch": true
+    },
+    {
+      "instance_id": "microsoft__vscode-304270",
+      "repo": "microsoft/vscode",
+      "task_type": "bugfix",
+      "difficulty": "hard",
+      "reasoning_types": [
+        "cross-module"
+      ],
+      "files_changed": 9,
+      "primary_language": "TypeScript",
+      "has_patch": true
+    },
+    {
+      "instance_id": "openclaw__openclaw-48494",
+      "repo": "openclaw/openclaw",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module"
+      ],
+      "files_changed": 7,
+      "primary_language": "TypeScript",
+      "has_patch": true
+    },
+    {
+      "instance_id": "pingcap__tidb-66349",
+      "repo": "pingcap/tidb",
+      "task_type": "bugfix",
+      "difficulty": "expert",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation"
+      ],
+      "files_changed": 34,
+      "primary_language": "Go",
+      "has_patch": true
+    },
+    {
+      "instance_id": "pingcap__tidb-66617",
+      "repo": "pingcap/tidb",
+      "task_type": "feature",
+      "difficulty": "expert",
+      "reasoning_types": [
+        "api-boundary",
+        "type-system"
+      ],
+      "files_changed": 24,
+      "primary_language": "Go",
+      "has_patch": true
+    },
+    {
+      "instance_id": "pingcap__tidb-66643",
+      "repo": "pingcap/tidb",
+      "task_type": "feature",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module"
+      ],
+      "files_changed": 5,
+      "primary_language": "Go",
+      "has_patch": true
+    },
+    {
+      "instance_id": "syncthing__syncthing-10573",
+      "repo": "syncthing/syncthing",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module"
+      ],
+      "files_changed": 7,
+      "primary_language": "Go",
+      "has_patch": true
+    },
+    {
+      "instance_id": "yt-dlp__yt-dlp-16231",
+      "repo": "yt-dlp/yt-dlp",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation"
+      ],
+      "files_changed": 7,
+      "primary_language": "JavaScript",
+      "has_patch": true
+    },
+    {
+      "instance_id": "yt-dlp__yt-dlp-16269",
+      "repo": "yt-dlp/yt-dlp",
+      "task_type": "bugfix",
+      "difficulty": "medium",
+      "reasoning_types": [
+        "cross-module",
+        "config-propagation"
+      ],
+      "files_changed": 7,
+      "primary_language": "JavaScript",
+      "has_patch": true
+    }
+  ]
+}

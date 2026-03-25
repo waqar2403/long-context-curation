@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "instance_id": "halo-dev__halo-8304",
+  "repo": {
+    "full_name": "halo-dev/halo",
+    "url": "https://github.com/halo-dev/halo",
+    "base_commit": "c6aa79eda2509c2607ad769d959c2e101340473f",
+    "primary_language": "Java",
+    "languages": [
+      "Java"
+    ]
+  },
+  "problem": {
+    "statement": "### \u524d\u7f6e\u6761\u4ef6\n\n- [x] \u5df2\u7ecf\u5728 [Issues](https://github.com/halo-dev/halo/issues) \u5217\u8868\u4e2d\u641c\u7d22\u4e86\u76f8\u5173\u95ee\u9898\u3002\n- [x] \u8fd9\u662f\u548c Halo \u76f8\u5173\u7684\u7279\u6027\uff0c\u5982\u679c\u662f\u975e\u9879\u76ee\u672c\u8eab\u7684\u95ee\u9898\uff0c\u5efa\u8bae\u5728 [Discussions](https://github.com/halo-dev/halo/discussions) \u63d0\u4ea4\u3002\n- [x] \u5982\u679c\u662f\u63d2\u4ef6\u548c\u4e3b\u9898\u7279\u6027\u5efa\u8bae\uff0c\u8bf7\u5728\u5bf9\u5e94\u7684\u63d2\u4ef6\u548c\u4e3b\u9898\u4ed3\u5e93\u63d0\u4ea4\u3002\n\n### \u4f60\u5f53\u524d\u4f7f\u7528\u7684\u7248\u672c\n\n2.22.12\n\n### \u63cf\u8ff0\u4e00\u4e0b\u6b64\u7279\u6027\n\n\u5f53\u524d**\u4f5c\u8005\u5f52\u6863\u9875**\u7684\u6587\u7ae0\u663e\u793a\u6761\u6570\u662f\u4e0e\u4e3b\u9875\u7684\u6587\u7ae0\u663e\u793a\u6761\u6570\u5171\u4eab\uff0c\u671f\u671b\u63d0\u4f9b\u4f5c\u8005\u5f52\u6863\u6587\u7ae0\u663e\u793a\u6761\u6570\u7684\u8bbe\u7f6e\u9009\u9879\u3002\n\n<img width=\"701\" height=\"533\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/e21613d0-6b05-4895-a687-a3eb89b81214\" />\n\n### \u9644\u52a0\u4fe1\u606f\n\n_No response_",
+    "source": "issue",
+    "source_url": "https://github.com/halo-dev/halo/issues/8303",
+    "source_id": 8303
+  },
+  "gold_patch": {
+    "patch_file": "gold.patch",
+    "affected_files": [
+      "api/src/main/java/run/halo/app/infra/SystemSetting.java",
+      "application/src/main/java/run/halo/app/theme/finders/vo/SiteSettingVo.java",
+      "application/src/main/java/run/halo/app/theme/router/factories/AuthorPostsRouteFactory.java",
+      "application/src/main/resources/extensions/system-configurable-configmap.yaml",
+      "application/src/main/resources/extensions/system-setting.yaml",
+      "application/src/test/java/run/halo/app/theme/router/factories/RouteFactoryTest.java"
+    ],
+    "affected_directories": [
+      "api/src/main/java/run/halo/app/infra",
+      "application/src/main/java/run/halo/app/theme/finders/vo",
+      "application/src/main/java/run/halo/app/theme/router/factories",
+      "application/src/main/resources/extensions",
+      "application/src/test/java/run/halo/app/theme/router/factories"
+    ],
+    "files_changed": 6,
+    "directories_changed": 5,
+    "insertions": 19,
+    "deletions": 2,
+    "test_files_changed": [
+      "application/src/test/java/run/halo/app/theme/router/factories/RouteFactoryTest.java"
+    ],
+    "source_files_changed": [
+      "api/src/main/java/run/halo/app/infra/SystemSetting.java",
+      "application/src/main/java/run/halo/app/theme/finders/vo/SiteSettingVo.java",
+      "application/src/main/java/run/halo/app/theme/router/factories/AuthorPostsRouteFactory.java",
+      "application/src/main/resources/extensions/system-configurable-configmap.yaml",
+      "application/src/main/resources/extensions/system-setting.yaml"
+    ]
+  },
+  "provenance": {
+    "pr_number": 8304,
+    "pr_url": "https://github.com/halo-dev/halo/pull/8304",
+    "pr_title": "Add author page post display count configuration",
+    "pr_merged_at": "2026-02-02T07:06:52Z",
+    "issue_number": 8303,
+    "issue_url": "https://github.com/halo-dev/halo/issues/8303",
+    "issue_created_at": "2026-02-01T19:13:45Z",
+    "issue_labels": [
+      "kind/feature",
+      "area/core"
+    ]
+  },
+  "classification": {
+    "task_type": "feature",
+    "difficulty_tier": "medium",
+    "reasoning_types": [
+      "cross-module",
+      "config-propagation",
+      "api-boundary"
+    ],
+    "description": ""
+  },
+  "difficulty_signals": {
+    "files_changed": 6,
+    "directories_changed": 5,
+    "cross_package": false,
+    "insertions": 19,
+    "deletions": 2,
+    "dependency_depth": 5,
+    "requires_test_understanding": true,
+    "requires_config_understanding": true,
+    "estimated_human_hours": 5.1
+  },
+  "contamination": {
+    "issue_created_at": "2026-02-01T19:13:45Z",
+    "pr_merged_at": "2026-02-02T07:06:52Z",
+    "training_cutoff_safe": true,
+    "solution_in_issue": false,
+    "solution_in_pr_comments": false,
+    "solution_in_commit_message": false,
+    "synthetic": false
+  },
+  "environment": {
+    "runtime": "unknown",
+    "runtime_version": "",
+    "package_manager": "unknown",
+    "install_command": "",
+    "build_command": "",
+    "setup_commands": [],
+    "env_vars": {},
+    "docker_image": null,
+    "timeout_seconds": 1200
+  },
+  "validation": {
+    "test_command": "",
+    "fail_to_pass": [
+      "application/src/test/java/run/halo/app/theme/router/factories/RouteFactoryTest.java"
+    ],
+    "pass_to_pass": []
+  },
+  "context": {
+    "required_files": [
+      "api/src/main/java/run/halo/app/infra/SystemSetting.java",
+      "application/src/main/java/run/halo/app/theme/finders/vo/SiteSettingVo.java",
+      "application/src/main/java/run/halo/app/theme/router/factories/AuthorPostsRouteFactory.java",
+      "application/src/main/resources/extensions/system-configurable-configmap.yaml",
+      "application/src/main/resources/extensions/system-setting.yaml",
+      "application/src/test/java/run/halo/app/theme/router/factories/RouteFactoryTest.java"
+    ],
+    "dependency_chain": [
+      "api/src/main/java/run/halo/app/infra/SystemSetting.java",
+      "application/src/main/java/run/halo/app/theme/finders/vo/SiteSettingVo.java",
+      "application/src/main/java/run/halo/app/theme/router/factories/AuthorPostsRouteFactory.java",
+      "application/src/main/resources/extensions/system-configurable-configmap.yaml",
+      "application/src/main/resources/extensions/system-setting.yaml"
+    ],
+    "min_context_tokens": 12000,
+    "total_repo_files": 0,
+    "total_repo_loc": 0
+  }
+}

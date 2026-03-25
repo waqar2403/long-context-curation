@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "instance_id": "nushell__nushell-16765",
+  "repo": {
+    "full_name": "nushell/nushell",
+    "url": "https://github.com/nushell/nushell",
+    "base_commit": "7e8b09be4d8b9d7da298230a12a3dc493232c315",
+    "primary_language": "Rust",
+    "languages": [
+      "Rust"
+    ]
+  },
+  "problem": {
+    "statement": "### Describe the bug\r\n\r\nI have a custom command for running git with an env, as follows:\r\n\r\n```nu\r\ndef --wrapped git [...x] { TZ=UTC ^git ...$x }\r\n```\r\n\r\nWhen working with this new `git`, nushell does not invoke shell completions for positional arguments like file names. It does seem to work correctly for flags.\r\n\r\n### How to reproduce\r\n\r\nConfigure an external completer that logs the spans it gets:\r\n\r\n```nu\r\nlet external_completer = {|spans|\r\n    $\"SPANS: ($spans)\\n\" | save --append ~/nu-log\r\n    # ...\r\n    # I am using the fish completer but it shouldn't matter here\r\n}\r\n\r\n$env.config = {\r\n    # ...\r\n\r\n    completions: {\r\n        case_sensitive: false\r\n        quick: true\r\n        partial: true\r\n        algorithm: \"prefix\"\r\n        external: {\r\n            enable: true\r\n            max_results: 100\r\n            completer: $external_completer\r\n        }\r\n        use_ls_colors: true\r\n    }\r\n    # ...\r\n```\r\n\r\nGet a baseline, this behavior is expected:\r\n\r\n```\r\n$ git commit --**TAB** # shows completions like --all, --allow-empty\r\n$ cat ~/nu-log\r\nSPANS: [git, commit, --]\r\n$ git commit --fixup **TAB** # space after --fixup, shows completions from the previous commits\r\n$ cat ~/nu-log\r\nSPANS: [git, commit, --]\r\nSPANS: [git, commit, --fixup, ]\r\n```\r\n\r\nAdd a wrapper definition and reload the shell:\r\n\r\n```nu\r\n# Always commit in UTC\r\ndef --wrapped git [...x] { TZ=UTC ^git ...$x }\r\n```\r\n\r\nDelete no-log and reload the shell, retry the above\r\n\r\n```\r\n$ git commit --**TAB** # works correctly\r\n$ cat ~/nu-log\r\nSPANS: [git, commit, --]\r\n$ git commit --fixup **TAB** # space after --fixup, shows no completions\r\n$ cat ~/nu-log\r\nSPANS: [git, commit, --]\r\n```\r\n\r\nThe flag completions work fine, but trying to complete an argument after `--fixup` doesn't seem to invoke the completion script. Results seem similar for anything positional like `git add **TAB**` which should list file.\r\n\r\n### Expected behavior\r\n\r\nCompletion should work the same with and without the `--wrapped` function.\r\n\r\n### Configuration\r\n\r\n```\r\n| key                | value                                          |\r\n| ------------------ | ---------------------------------------------- |\r\n| version            | 0.100.0                                        |\r\n| major              | 0                                              |\r\n| minor              | 100                                            |\r\n| patch              | 0                                              |\r\n| branch             |                                                |\r\n| commit_hash        |                                                |\r\n| build_os           | macos-aarch64                                  |\r\n| build_target       | aarch64-apple-darwin                           |\r\n| rust_version       | rustc 1.82.0 (f6e511eec 2024-10-15) (Homebrew) |\r\n| cargo_version      | cargo 1.82.0                                   |\r\n| build_time         | 2024-11-13 03:28:47 +00:00                     |\r\n| build_rust_channel | release                                        |\r\n| allocator          | mimalloc                                       |\r\n| features           | default, sqlite, trash                         |\r\n| installed_plugins  |                                                |\r\n```",
+    "source": "issue",
+    "source_url": "https://github.com/nushell/nushell/issues/14504",
+    "source_id": 14504
+  },
+  "gold_patch": {
+    "patch_file": "gold.patch",
+    "affected_files": [
+      "crates/nu-cli/src/completions/command_completions.rs",
+      "crates/nu-cli/src/completions/completer.rs",
+      "crates/nu-cli/src/completions/custom_completions.rs",
+      "crates/nu-cli/tests/completions/mod.rs",
+      "crates/nu-cmd-lang/src/core_commands/attr/complete.rs",
+      "crates/nu-cmd-lang/src/core_commands/attr/mod.rs",
+      "crates/nu-cmd-lang/src/default_context.rs",
+      "crates/nu-engine/src/scope.rs",
+      "crates/nu-parser/src/parse_keywords.rs",
+      "crates/nu-protocol/src/signature.rs"
+    ],
+    "affected_directories": [
+      "crates/nu-cli/src/completions",
+      "crates/nu-cli/tests/completions",
+      "crates/nu-cmd-lang/src",
+      "crates/nu-cmd-lang/src/core_commands/attr",
+      "crates/nu-engine/src",
+      "crates/nu-parser/src",
+      "crates/nu-protocol/src"
+    ],
+    "files_changed": 10,
+    "directories_changed": 7,
+    "insertions": 659,
+    "deletions": 209,
+    "test_files_changed": [
+      "crates/nu-cli/tests/completions/mod.rs"
+    ],
+    "source_files_changed": [
+      "crates/nu-cli/src/completions/command_completions.rs",
+      "crates/nu-cli/src/completions/completer.rs",
+      "crates/nu-cli/src/completions/custom_completions.rs",
+      "crates/nu-cmd-lang/src/core_commands/attr/complete.rs",
+      "crates/nu-cmd-lang/src/core_commands/attr/mod.rs",
+      "crates/nu-cmd-lang/src/default_context.rs",
+      "crates/nu-engine/src/scope.rs",
+      "crates/nu-parser/src/parse_keywords.rs",
+      "crates/nu-protocol/src/signature.rs"
+    ]
+  },
+  "provenance": {
+    "pr_number": 16765,
+    "pr_url": "https://github.com/nushell/nushell/pull/16765",
+    "pr_title": "Command-wide completions",
+    "pr_merged_at": "2025-10-06T08:28:05Z",
+    "issue_number": 14504,
+    "issue_url": "https://github.com/nushell/nushell/issues/14504",
+    "issue_created_at": "2024-12-04T00:19:58Z",
+    "issue_labels": [
+      "A:completions",
+      "status:needs-triage"
+    ]
+  },
+  "classification": {
+    "task_type": "bugfix",
+    "difficulty_tier": "hard",
+    "reasoning_types": [],
+    "description": ""
+  },
+  "difficulty_signals": {
+    "files_changed": 10,
+    "directories_changed": 7,
+    "cross_package": false,
+    "insertions": 659,
+    "deletions": 209
+  },
+  "contamination": {
+    "issue_created_at": "2024-12-04T00:19:58Z",
+    "pr_merged_at": "2025-10-06T08:28:05Z",
+    "training_cutoff_safe": false,
+    "solution_in_issue": false,
+    "solution_in_pr_comments": false,
+    "solution_in_commit_message": false,
+    "synthetic": false
+  }
+}

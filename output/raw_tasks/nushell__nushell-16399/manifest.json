@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "instance_id": "nushell__nushell-16399",
+  "repo": {
+    "full_name": "nushell/nushell",
+    "url": "https://github.com/nushell/nushell",
+    "base_commit": "e8579a9268dd33e983c42b96bf83799dab660f72",
+    "primary_language": "Rust",
+    "languages": [
+      "Rust"
+    ]
+  },
+  "problem": {
+    "statement": "### Related problem\n\nA minor but recurring itch: a lot of the time when I'm using the spread operator to build lists or external command calls, I end up having to insert a lot of `... else {[]}` or `default []` boilerplate:\n\n```\n^some_external ...(if $foo != null {[--foo $foo]} else {[]}) ...($bar.baz.extra_args? | default [])\n```\n\nIt doesn't seem to me that allowing the expression to be spliced to evaluate to `null` and treating it as an empty collection would result in footguns of the javascript quality. Also:\n\n- some commands already treat a `null` input as \"empty collection\" (e.g. `length`, `is-empty`...).\n- in string interpolation, something evaluating to `null` already behaves like the empty string\n\nPaired with some counterpart of `default` defined like this:\n\n```\ndef then [cls: closure] {\n    if $in != null {\n        do $cls $in\n    }\n}\n```\n\nthis would allow the above example to be made much more concise:\n\n```\n^some_external ...($foo | then {[--foo $in]}) ...($bar.baz.extra_args?)\n```\n\nIn the case of external calls with lots of arguments (looking at you, `fzf`) this would make a difference.\n\nI could tackle that, provided the maintainers are okay with this new behaviour.\n\nI would also \n\n### Describe the solution you'd like\n\nIn the following, `null`-valued expressions are just considered empty collections, and no longer trigger an error:\n\n- `[1 2 3 ...(null)]`\n- `^foo ...(null)`\n- `wrapped-nu-command ...(null)`\n- `{a: foo, b: bar, ...(null)}`\n\n### Describe alternatives you've considered\n\nFully explicit `if` statements, or manually inserting the `default` of the correct type, with the aforementioned shortcomings.\n\n### Additional context and details\n\n_No response_",
+    "source": "issue",
+    "source_url": "https://github.com/nushell/nushell/issues/16283",
+    "source_id": 16283
+  },
+  "gold_patch": {
+    "patch_file": "gold.patch",
+    "affected_files": [
+      "crates/nu-engine/src/eval_ir.rs",
+      "crates/nu-protocol/src/ast/call.rs",
+      "crates/nu-protocol/src/eval_base.rs",
+      "crates/nu-protocol/src/ir/call.rs",
+      "tests/repl/test_spread.rs"
+    ],
+    "affected_directories": [
+      "crates/nu-engine/src",
+      "crates/nu-protocol/src",
+      "crates/nu-protocol/src/ast",
+      "crates/nu-protocol/src/ir",
+      "tests/repl"
+    ],
+    "files_changed": 5,
+    "directories_changed": 5,
+    "insertions": 50,
+    "deletions": 18,
+    "test_files_changed": [
+      "tests/repl/test_spread.rs"
+    ],
+    "source_files_changed": [
+      "crates/nu-engine/src/eval_ir.rs",
+      "crates/nu-protocol/src/ast/call.rs",
+      "crates/nu-protocol/src/eval_base.rs",
+      "crates/nu-protocol/src/ir/call.rs"
+    ]
+  },
+  "provenance": {
+    "pr_number": 16399,
+    "pr_url": "https://github.com/nushell/nushell/pull/16399",
+    "pr_title": "feat: `null` values can be spread as if they are empty lists or records.",
+    "pr_merged_at": "2025-08-11T20:47:32Z",
+    "issue_number": 16283,
+    "issue_url": "https://github.com/nushell/nushell/issues/16283",
+    "issue_created_at": "2025-07-28T15:17:09Z",
+    "issue_labels": [
+      "category:enhancement",
+      "semantics",
+      "status:needs-triage"
+    ]
+  },
+  "classification": {
+    "task_type": "feature",
+    "difficulty_tier": "medium",
+    "reasoning_types": [],
+    "description": ""
+  },
+  "difficulty_signals": {
+    "files_changed": 5,
+    "directories_changed": 5,
+    "cross_package": false,
+    "insertions": 50,
+    "deletions": 18
+  },
+  "contamination": {
+    "issue_created_at": "2025-07-28T15:17:09Z",
+    "pr_merged_at": "2025-08-11T20:47:32Z",
+    "training_cutoff_safe": false,
+    "solution_in_issue": false,
+    "solution_in_pr_comments": false,
+    "solution_in_commit_message": false,
+    "synthetic": false
+  }
+}
